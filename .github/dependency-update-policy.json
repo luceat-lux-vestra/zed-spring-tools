@@ -29,19 +29,20 @@
         "spikes/s001-zed-lifecycle/extension/Cargo.lock"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s001-zed-lifecycle/extension/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/001-zed-dev-extension-lifecycle.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s001-zed-lifecycle/extension"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s001-zed-lifecycle/extension/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Refuted: the minimal lifecycle probe did not observe exit before termination; preserve its exact experiment input, not an active extension.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/001-zed-dev-extension-lifecycle.md; spikes/s001-zed-lifecycle/extension/Cargo.toml (blob 52e01600b8bcc9c7ce8b19827b59ba2f877c7bf4); spikes/s001-zed-lifecycle/extension/Cargo.lock (blob ea29b1bfaac3b042c556f8a633804e218a43bc51); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -52,19 +53,20 @@
         "spikes/s002-spring-ls-limited/extension/Cargo.lock"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s002-spring-ls-limited/extension/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/002-spring-ls-standard-lsp-baseline.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s002-spring-ls-limited/extension"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s002-spring-ls-limited/extension/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Refuted: direct standard-LSP transport worked but metadata-aware probes were empty; retain the fixed baseline for comparison, not a product runtime.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/002-spring-ls-standard-lsp-baseline.md; spikes/s002-spring-ls-limited/extension/Cargo.toml (blob 258b568180b1b1a6f910b8c03615746511deb762); spikes/s002-spring-ls-limited/extension/Cargo.lock (blob a065b9b1041514816341b2e6c38b7ac56d881cf0); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -75,19 +77,20 @@
         "spikes/s003-jdtls-synthetic-bundle/extension/Cargo.lock"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s003-jdtls-synthetic-bundle/extension/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/003-jdtls-synthetic-bundle-injection.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s003-jdtls-synthetic-bundle/extension"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s003-jdtls-synthetic-bundle/extension/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Completed synthetic injection experiment against a fixed official Java/JDT tuple; preserve the observed inputs of the superseded bridge mechanism.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/003-jdtls-synthetic-bundle-injection.md; spikes/s003-jdtls-synthetic-bundle/extension/Cargo.toml (blob 19e441f96890f4a6c352ffc41fd82633de438257); spikes/s003-jdtls-synthetic-bundle/extension/Cargo.lock (blob 5aca1c6ed54590316d1571c31084ee209dc936db); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -98,19 +101,20 @@
         "spikes/s004-spring-jdt-command/extension/Cargo.lock"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s004-spring-jdt-command/extension/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/004-spring-jdt-bundle-command.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s004-spring-jdt-command/extension"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s004-spring-jdt-command/extension/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Completed pinned Spring JDT bundle command probe on the fixed local tuple; changing the fixture or extension input would invalidate the exact experiment comparison.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/004-spring-jdt-bundle-command.md; spikes/s004-spring-jdt-command/extension/Cargo.toml (blob 9ed09f0999c1e8a6bbed977dc7bbde75d7b46b7f); spikes/s004-spring-jdt-command/extension/Cargo.lock (blob 1fa21e750d61f240cab070905d47bb3d333c50af); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -120,19 +124,20 @@
         "spikes/s004-spring-jdt-command/fixture/pom.xml"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s004-spring-jdt-command/fixture/pom.xml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/004-spring-jdt-bundle-command.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "maven",
         "directory": "/spikes/s004-spring-jdt-command/fixture"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s004-spring-jdt-command/fixture/pom.xml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Completed pinned Spring JDT bundle command probe on the fixed local tuple; changing the fixture or extension input would invalidate the exact experiment comparison.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/004-spring-jdt-bundle-command.md; spikes/s004-spring-jdt-command/fixture/pom.xml (blob 96b115a51160ea82c266bd5b2190dd93b0f0b963); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -143,19 +148,20 @@
         "spikes/s005-classpath-callback/extension/Cargo.lock"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s005-classpath-callback/extension/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/005-classpath-callback-routing.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s005-classpath-callback/extension"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s005-classpath-callback/extension/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Completed authentic callback routing probe using disposable proxy instrumentation on a fixed upstream tuple; preserve the extension and proxy-test dependency inputs of that retired approach.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/005-classpath-callback-routing.md; spikes/s005-classpath-callback/extension/Cargo.toml (blob 90c0c8b3e1992675a9a38d76aaa3ad61c0239463); spikes/s005-classpath-callback/extension/Cargo.lock (blob e40116960fa8bf1d87c42ff81cbf8f2a59dbd446); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -166,19 +172,20 @@
         "spikes/s005-classpath-callback/proxy/tests/Cargo.lock"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s005-classpath-callback/proxy/tests/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/005-classpath-callback-routing.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s005-classpath-callback/proxy/tests"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s005-classpath-callback/proxy/tests/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Completed authentic callback routing probe using disposable proxy instrumentation on a fixed upstream tuple; preserve the extension and proxy-test dependency inputs of that retired approach.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/005-classpath-callback-routing.md; spikes/s005-classpath-callback/proxy/tests/Cargo.toml (blob 788ad6c60f98f937a2f15f3f9604e2824c1211bb); spikes/s005-classpath-callback/proxy/tests/Cargo.lock (blob a361ac97ee9ec508f9661ad6252231e83c5851c8); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -189,19 +196,20 @@
         "spikes/s006-spring-boot-end-to-end/extension/Cargo.lock"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s006-spring-boot-end-to-end/extension/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/006-spring-boot-end-to-end.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s006-spring-boot-end-to-end/extension"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s006-spring-boot-end-to-end/extension/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Inconclusive Gate C: corrected Spring LS/JDT import reached a fresh unplanned host cache before completion/callback; retain the exact extension, Maven and proxy-test inputs of the failed attribution experiment.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/006-spring-boot-end-to-end.md; spikes/s006-spring-boot-end-to-end/extension/Cargo.toml (blob a2d9107a0f1ead856b4176b82459dcec6f46e204); spikes/s006-spring-boot-end-to-end/extension/Cargo.lock (blob eda2e42a1ad5abb6ef16f293e8b68fdbfdcfe45b); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -211,19 +219,20 @@
         "spikes/s006-spring-boot-end-to-end/fixture/pom.xml"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s006-spring-boot-end-to-end/fixture/pom.xml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/006-spring-boot-end-to-end.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "maven",
         "directory": "/spikes/s006-spring-boot-end-to-end/fixture"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s006-spring-boot-end-to-end/fixture/pom.xml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Inconclusive Gate C: corrected Spring LS/JDT import reached a fresh unplanned host cache before completion/callback; retain the exact extension, Maven and proxy-test inputs of the failed attribution experiment.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/006-spring-boot-end-to-end.md; spikes/s006-spring-boot-end-to-end/fixture/pom.xml (blob 3341ee3ca6a9d368baee586b6233fbb02355963f); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -234,19 +243,20 @@
         "spikes/s006-spring-boot-end-to-end/proxy/tests/Cargo.lock"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s006-spring-boot-end-to-end/proxy/tests/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/006-spring-boot-end-to-end.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s006-spring-boot-end-to-end/proxy/tests"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s006-spring-boot-end-to-end/proxy/tests/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Inconclusive Gate C: corrected Spring LS/JDT import reached a fresh unplanned host cache before completion/callback; retain the exact extension, Maven and proxy-test inputs of the failed attribution experiment.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/006-spring-boot-end-to-end.md; spikes/s006-spring-boot-end-to-end/proxy/tests/Cargo.toml (blob 9a9f40342f2cd5bd9881330c14ef5cfcaebaad68); spikes/s006-spring-boot-end-to-end/proxy/tests/Cargo.lock (blob a361ac97ee9ec508f9661ad6252231e83c5851c8); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -256,19 +266,20 @@
         "spikes/s012-unmodified-java-companion-bridge/extension/Cargo.toml"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s012-unmodified-java-companion-bridge/extension/Cargo.toml",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/012-unmodified-java-companion-bridge.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "cargo",
         "directory": "/spikes/s012-unmodified-java-companion-bridge/extension"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s012-unmodified-java-companion-bridge/extension/Cargo.toml",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Refuted strict cleanup criterion: the fixed bridge/callback/completion tuple rejected the authentic removal shape; preserve the historical experiment rather than modernizing the retired private bridge.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/012-unmodified-java-companion-bridge.md; spikes/s012-unmodified-java-companion-bridge/extension/Cargo.toml (blob 4acd80b9b550f9b70ae08e83dec724f654430080); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -279,19 +290,20 @@
         "spikes/s016-official-java-6.8.23-compatibility-refresh/fixture-gradle/settings.gradle"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "AGENTS.md and docs/spikes/README.md; spikes/s016-official-java-6.8.23-compatibility-refresh/fixture-gradle/build.gradle",
-      "mechanism": "Retain original experiment input; do not update an abandoned experiment independently of evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/016-official-java-6.8.23-compatibility-refresh.md",
+      "mechanism": "Preserve the original disposable experimental dependency input; never promote it into production or silently modernize historical evidence.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Match the exact reviewed manifest/lock/settings paths and experiment record; any reactivation requires a new scoped experiment and fresh evidence.",
       "provenance": {
         "ecosystem": "gradle",
         "directory": "/spikes/s016-official-java-6.8.23-compatibility-refresh/fixture-gradle"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "Completed disposable spike excluded from production by AGENTS.md.",
-        "evidence": "AGENTS.md and docs/spikes/README.md; spikes/s016-official-java-6.8.23-compatibility-refresh/fixture-gradle/build.gradle",
-        "trigger": "New experiment reactivates this path, security exposure, or review deadline."
+        "rationale": "Supported on the recorded macOS arm64/JDK 25 tuple; the disposable Gradle mirror is the exact input of the July 19 compatibility experiment, not a current D007 support claim.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/bae179f56ad8ba6f74c186c8bbeadfe1d78fc693/docs/spikes/016-official-java-6.8.23-compatibility-refresh.md; spikes/s016-official-java-6.8.23-compatibility-refresh/fixture-gradle/build.gradle (blob 0a8d1bdb685f6ca6dc19346a94445680e07e0832); spikes/s016-official-java-6.8.23-compatibility-refresh/fixture-gradle/settings.gradle (blob aa812c0dd28a117a7a3807c544eacccf899441e5); AGENTS.md excludes spike code from production, and the root Cargo manifest has no spike workspace membership.",
+        "trigger": "Reactivation of this exact experimental root, security exposure, or existing review deadline; reassess native ownership before any new active use.",
+        "constraint": "EVIDENCE"
       }
     },
     {
