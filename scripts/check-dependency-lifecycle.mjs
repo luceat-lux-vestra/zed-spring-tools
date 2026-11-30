@@ -81,14 +81,19 @@ export function validateLifecycle(paths, read, now = new Date().toISOString().sl
   }
   if (!managed.has("github-actions:/")) fail("missing native Actions coverage");
   const expression = String.fromCharCode(36,123,123);
+  const explicitRunners = new Map();
   for (const p of paths.filter(p=>/^\.github\/workflows\/[^/]+\.ya?ml$/.test(p))) {
     const w=read(p);
     for(const m of w.matchAll(/^[ \t]*(?:runs-on|runner):[ \t]*([^\n#]+?)[ \t]*(?:#.*)?$/gm)) {
       const label=m[1].trim().replace(/^["']|["']$/g,"");
       if(label===expression+" matrix.runner }}") continue;
       if(/^(?:ubuntu|macos|windows)-/.test(label) && !label.endsWith("-latest")) {
-        const owners=entries.filter(e=>e.strategy==="REVIEWED_FREEZE" && e.provenance?.label===label && e.source_paths.includes(p));
+        if (!explicitRunners.has(label)) explicitRunners.set(label,new Set());
+        explicitRunners.get(label).add(p);
+        const owners=entries.filter(e=>["UPDATE_PR","REVIEWED_FREEZE"].includes(e.strategy) && e.provenance?.label===label && e.source_paths.includes(p));
         if(owners.length!==1) fail("missing or ambiguous explicit runner ownership "+p+": "+label);
+        else if(owners[0].strategy==="UPDATE_PR" && (owners[0].authority!=="https://github.com/actions/runner-images" || owners[0].revisit!==undefined)) fail("invalid provider GA runner ownership "+p+": "+label);
+        else if(owners[0].strategy==="REVIEWED_FREEZE" && !["COMPATIBILITY","EVIDENCE","SECURITY"].includes(owners[0].revisit?.constraint)) fail("invalid runner freeze constraint "+p+": "+label);
       }
     }
     const selectors=[...w.matchAll(/^[ \t]*node-version:[^\n]*$/gm)];
@@ -101,7 +106,19 @@ export function validateLifecycle(paths, read, now = new Date().toISOString().sl
     }
     if(/\b(?:ACTIONLINT_REV|ACTIONLINT_VERSION|ZIZMOR_VERSION|ZIZMOR_WHEEL_SHA256)\b/.test(w)) fail("manual security tool pin "+p);
   }
+  for (const e of entries.filter(e=>e.provenance?.label)) {
+    const actual=explicitRunners.get(e.provenance.label);
+    if (!actual || new Set(e.source_paths).size!==e.source_paths.length || actual.size!==e.source_paths.length || !e.source_paths.every(p=>actual.has(p))) fail("stale or incomplete explicit runner scope "+e.id);
+  }
+  // Cache producer and consumer share native runner identity and cache family.
+  const matrix = source => new Map([...source.matchAll(/^          - id: ([\w-]+)\n            runner: ([\w.-]+)\n((?:            [^\n]+\n)*)/gm)].map(m=>[m[1], [m[2], m[3].match(/^            rust_cache_key: ([\w-]+)$/m)?.[1]]]));
+  const native=matrix(read(".github/workflows/platform-validation.yml"));
+  const producers=matrix(read(".github/workflows/rust-platform-main-cache-seed.yml"));
+  const main=read(".github/workflows/rust-main-cache-seed.yml");
   const ci=read(".github/workflows/ci.yml");
+  const mainRunner=main.match(/^    runs-on: ([\w.-]+)$/m)?.[1];
+  const mainKey=main.match(/^          shared-key: ([\w-]+)$/m)?.[1];
+  if(native.size!==6 || producers.size!==5 || [...producers].some(([id, tuple])=>!tuple[1] || JSON.stringify(native.get(id))!==JSON.stringify(tuple)) || [...native].filter(([id])=>!producers.has(id)).some(([,tuple])=>!mainRunner || !mainKey || tuple[0]!==mainRunner || tuple[1]!==mainKey) || ci.match(/^  rust:\n(?:    [^\n]+\n)*?    runs-on: ([\w.-]+)$/m)?.[1]!==mainRunner) fail("native runner cache producer/consumer mismatch");
   const drift=read(".github/workflows/repository-drift.yml");
   // Exact versioned resolver and local caller contract; no numeric fallback.
   const platformPath = ".github/workflows/platform-validation.yml";

@@ -104,7 +104,7 @@ jobs:
             # maintaining a duplicate Linux ARM64 platform cache.
             rust_cache_key: main-ci-rust-arm64
           - id: macos-x86_64
-            runner: macos-15-intel
+            runner: macos-26-intel
             expected_os: macos
             expected_arch: x86_64
             rust_cache_key: platform-macos-x86_64
