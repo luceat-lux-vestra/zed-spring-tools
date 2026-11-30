@@ -98,3 +98,23 @@ test("a registry owner cannot outlive its root or change freeze into silent nati
   }).join("\n"),/orphan dependency root owner/);
   assert.match(evaluate(".github/dependabot.yml",source=>source+"\n  - package-ecosystem: "+companionOwner.provenance.ecosystem+"\n    directory: "+companionOwner.provenance.directory+"\n").join("\n"),/dependency root strategy mismatch/);
 });
+
+test("Java LTS resolver and primary/platform callers reject drift",()=>{
+  const platform=".github/workflows/platform-validation.yml";
+  const resolver=".github/workflows/java-lts.yml";
+  const manual=".github/workflows/platform-validation-manual.yml";
+  assert.match(evaluate(resolver,s=>s.replace("https://api.adoptium.net","https://example.invalid")).join("\n"),/Java LTS resolver exact contract/);
+  assert.match(evaluate(platform,s=>s.replace(/java-version: [^\n]+/, 'java-version: "25"')).join("\n"),/Java maintenance consumer/);
+  assert.match(evaluate(platform,s=>s.replace('or . == ".github/workflows/java-lts.yml"','or . == "unrelated"')).join("\n"),/Java maintenance consumer/);
+  assert.match(evaluate(ci,s=>s.replace("    needs: [java-lts]\n","")).join("\n"),/Java maintenance consumer/);
+  assert.match(evaluate(manual,s=>s.replace(/java_lts: [^\n]+/,"java_lts: 25")).join("\n"),/Java maintenance consumer/);
+  assert.match(evaluate(platform,s=>s.replace("        required: true","        required: false")).join("\n"),/Java maintenance consumer/);
+  assert.match(mutateRegistry(entries=>{entries.find(e=>e.provenance?.resolver==="adoptium-lts/v1").provenance.selector="25";}).join("\n"),/Java maintenance selector ownership/);
+  assert.match(validateLifecycle([...paths,".java-version"],read).join("\n"),/Java maintenance selector ownership/);
+});
+test("Java compatibility floor remains scoped and patch-fresh",()=>{
+  const platform=".github/workflows/platform-validation.yml";
+  assert.match(evaluate(platform,s=>s.replace('java-version: "21"','java-version: "25"')).join("\n"),/Java compatibility floor ownership invalid spring-runtime-floor/);
+  assert.match(evaluate(platform,s=>s.replace('java-version: "21"\n          check-latest: true','java-version: "21"\n          check-latest: false')).join("\n"),/Java compatibility floor ownership invalid spring-runtime-floor/);
+  assert.match(mutateRegistry(entries=>{entries.find(e=>e.provenance?.job==="spring-runtime-floor"&&e.provenance?.selector==="21").revisit.constraint="EVIDENCE";}).join("\n"),/Java compatibility floor ownership invalid spring-runtime-floor/);
+});

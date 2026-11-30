@@ -103,6 +103,73 @@ export function validateLifecycle(paths, read, now = new Date().toISOString().sl
   }
   const ci=read(".github/workflows/ci.yml");
   const drift=read(".github/workflows/repository-drift.yml");
+  // Exact versioned resolver and local caller contract; no numeric fallback.
+  const platformPath = ".github/workflows/platform-validation.yml";
+  const resolverPath = ".github/workflows/java-lts.yml";
+  const manualPath = ".github/workflows/platform-validation-manual.yml";
+  const ciPath = ".github/workflows/ci.yml";
+  const platform = read(platformPath);
+  const manual = read(manualPath);
+  const resolver = read(resolverPath);
+  const javaOwner = entries.filter(e => e.strategy === "CHANNEL" &&
+    e.provenance?.resolver === "adoptium-lts/v1" && e.provenance?.resolver_path === resolverPath);
+  if (tracked.has(".java-version") || javaOwner.length !== 1 ||
+      ![resolverPath, ciPath, platformPath, manualPath, "scripts/platform-validation.mjs"].every(p => javaOwner[0]?.source_paths.includes(p)) ||
+      Object.keys(javaOwner[0]?.provenance ?? {}).length !== 2 ||
+      javaOwner[0]?.authority !== "https://api.adoptium.net/v3/info/available_releases")
+    fail("Java maintenance selector ownership invalid");
+  const expectedResolver = "name: Resolve current Java LTS\n\non:\n  workflow_call:\n    outputs:\n      major:\n        value: ${{ jobs.resolve.outputs.major }}\n\npermissions: {}\n\njobs:\n  resolve:\n    runs-on: ubuntu-latest\n    timeout-minutes: 2\n    outputs:\n      major: ${{ steps.resolve.outputs.major }}\n    steps:\n      - id: resolve\n        shell: bash\n        run: |\n          set -euo pipefail\n          major=\"$(curl --disable --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 30 https://api.adoptium.net/v3/info/available_releases | jq -er '\n            if (.most_recent_lts | type) == \"number\"\n               and (.available_lts_releases | type) == \"array\"\n               and (.available_lts_releases | length) > 0\n               and all(.available_lts_releases[]; type == \"number\" and . > 0 and floor == .)\n               and .most_recent_lts == (.available_lts_releases | max)\n            then .most_recent_lts else error(\"invalid Java LTS metadata\") end\n          ')\"\n          [[ \"$major\" =~ ^[1-9][0-9]*$ ]]\n          printf 'major=%s\\n' \"$major\" >> \"$GITHUB_OUTPUT\"\n";
+  if (resolver !== expectedResolver) fail("Java LTS resolver exact contract invalid");
+  const jobBody = (workflow, id) => workflow.split(new RegExp("^  " + id + ":[ \\t]*$", "m"))[1]?.split(/^  [\w-]+:[ \t]*$/m)[0] ?? "";
+  const javaStep = body => body.split(/^      - /m).filter(s => /^uses: actions\/setup-java@[0-9a-f]{40}(?:\s|$)/.test(s));
+  const latest = step => /^          check-latest: true[ \t]*$/m.test(step);
+  const selector = (step, expected, distribution) =>
+    step.includes("          java-version: " + expected + "\n") &&
+    !/^          java-version-file:/m.test(step) &&
+    step.includes("          distribution: " + distribution + "\n") && latest(step);
+  const producer = '    uses: ./' + resolverPath;
+  const output = expression + " needs.java-lts.outputs.major }}";
+  const forwarded = "    needs: [java-lts]\n    with:\n      java_lts: " + output + "\n";
+  for (const caller of [ci, manual]) {
+    if (!jobBody(caller, "java-lts").includes(producer) ||
+        !jobBody(caller, "java-lts").includes("    permissions: {}") ||
+        caller.split(producer).length !== 2 ||
+        !jobBody(caller, "platform-validation").includes(forwarded) ||
+        !jobBody(caller, "platform-validation").includes("    uses: ./" + platformPath) ||
+        /(?:^|\n)    (?:if|continue-on-error):/.test(jobBody(caller, "java-lts")) ||
+        /(?:^|\n)    (?:if|continue-on-error):/.test(jobBody(caller, "platform-validation")))
+      fail("Java maintenance consumer caller binding invalid");
+  }
+  if (!manual.includes("on:\n  workflow_dispatch:\n\npermissions:") ||
+      !platform.includes("on:\n  workflow_call:\n    inputs:\n      java_lts:\n        required: true\n        type: string\n\npermissions:"))
+    fail("Java maintenance consumer trigger or forwarded input invalid");
+  const rust = jobBody(ci, "rust");
+  const rustSteps = javaStep(rust);
+  const maintenanceSteps = javaStep(jobBody(platform, "platform"));
+  if (rustSteps.length !== 1 || !selector(rustSteps[0], output, "temurin") ||
+      !rust.includes("    needs: [java-lts]\n") ||
+      !rust.includes("EXPECTED_JAVA_MAJOR: " + output) ||
+      !rust.includes('[[ "$actual" == "$EXPECTED_JAVA_MAJOR" ]]') ||
+      maintenanceSteps.length !== 1 || !selector(maintenanceSteps[0], expression + " inputs.java_lts }}", "microsoft") ||
+      !platform.includes("EXPECTED_JAVA_MAJOR: " + expression + " inputs.java_lts }}") ||
+      ![resolverPath, manualPath, ciPath].every(p => platform.includes('or . == "' + p + '"')) ||
+      !read("scripts/platform-validation.mjs").includes('requiredEnv("EXPECTED_JAVA_MAJOR")'))
+    fail("Java maintenance consumer or platform selector scope invalid");
+  const floor = javaStep(jobBody(platform, "spring-runtime-floor"));
+  const floors = entries.filter(e => e.strategy === "REVIEWED_FREEZE" &&
+    e.revisit?.constraint === "COMPATIBILITY" && e.provenance?.job === "spring-runtime-floor" &&
+    e.source_paths.includes(platformPath) && /^[1-9][0-9]*$/.test(e.provenance?.selector ?? ""));
+  const floorMajor = (floor[0] ?? "").match(/^          java-version: ["']?([1-9][0-9]*)["']?[ \t]*$/m)?.[1];
+  if (floors.length !== 1 || floor.length !== 1 || floorMajor !== floors[0]?.provenance?.selector ||
+      /^          java-version-file:/m.test(floor[0] ?? "") || !/^          distribution: temurin[ \t]*$/m.test(floor[0] ?? "") ||
+      !latest(floor[0] ?? "") || !jobBody(platform, "spring-runtime-floor").includes("run: node scripts/spring-runtime-smoke.mjs"))
+    fail("Java compatibility floor ownership invalid spring-runtime-floor");
+  for (const path of paths.filter(p => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(p))) {
+    const count = (read(path).match(/uses: actions\/setup-java@/g) ?? []).length;
+    if (count !== (path === ciPath ? 1 : path === platformPath ? 2 : 0))
+      fail("Java maintenance consumer unclassified " + path);
+  }
+
   if(!/go-version:\s*['"]stable['"]\s*\n\s*check-latest: true/.test(ci)||!ci.includes("bash .github/scripts/check-actions-security.sh")) fail("managed actionlint channel absent");
   const security=ci.split(/^  workflow-security:[ \t]*$/m)[1]?.split(/^  [\w-]+:[ \t]*$/m)[0]??"";
   const header=security.split(/^    steps:[ \t]*$/m)[0];

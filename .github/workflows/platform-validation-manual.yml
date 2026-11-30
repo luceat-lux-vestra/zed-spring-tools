@@ -1,0 +1,20 @@
+name: Platform Validation (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  java-lts:
+    uses: ./.github/workflows/java-lts.yml # zizmor: ignore[self-repository] the managed actionlint release rejects GitHub's newer $/ self-repository syntax; see dependency policy.
+    permissions: {}
+
+  platform-validation:
+    name: Platform Validation
+    uses: ./.github/workflows/platform-validation.yml # zizmor: ignore[self-repository] the managed actionlint release rejects GitHub's newer $/ self-repository syntax; see dependency policy.
+    needs: [java-lts]
+    with:
+      java_lts: ${{ needs.java-lts.outputs.major }}

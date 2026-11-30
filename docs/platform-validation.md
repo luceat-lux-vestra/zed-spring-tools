@@ -3,7 +3,7 @@
 `Platform Validation` is the repository's native, headless platform/runtime
 evidence. Pull requests enter it through the canonical `CI` DAG; the reusable
 workflow retains evidence for the caller's exact source HEAD and synthetic merge
-commit. `workflow_dispatch` remains available for deliberate full-matrix runs.
+commit. Deliberate full-matrix runs use `platform-validation-manual.yml` (`workflow_dispatch`), which resolves LTS automatically and calls the same reusable workflow; there is no version input.
 
 D007 changed the runtime boundary on 2026-09-25. This workflow now validates the
 official **standalone Spring Tools language server** from `5.3.0.RELEASE`. The former JDT/Spring/bridge
@@ -16,7 +16,7 @@ the reusable Platform Validation workflow, whose small `platform-scope` job
 decides whether the expensive matrix is applicable. The reviewed applicability
 surface remains Rust/Cargo inputs, extension Rust sources, coordinator
 code/tests, protocol inputs, the platform/runtime scripts, or this workflow
-itself. Renames consider both the current and previous filename.
+itself, the CI caller, the manual caller or the Java LTS resolver. Renames consider both the current and previous filename.
 
 Documentation, repository metadata, governance-only changes, and other inputs
 outside that evidence boundary return a successful non-applicable result without
@@ -86,6 +86,17 @@ one physical project under two URI identities. It requires the server to:
 The smoke also treats `sts/javaCodeComplete` as the known standalone callback
 whose product behavior is an explicit empty result; it is not tunneled to the
 official Java extension.
+
+### Current Java LTS and independent minimum runtime
+
+CI and the manual caller each resolve the newest Java LTS once using the
+read-only official Adoptium metadata contract (`adoptium-lts/v1`). All ordinary
+Java consumers use the same output and `check-latest: true` for patch freshness.
+The primary CodeLens Maven build checks the installed JDK and retains the
+fixture's Java target. The six native platform legs use Microsoft OpenJDK for
+native Windows ARM64 coverage and verify Java/javac against the resolved major.
+Unavailable metadata or an unavailable native vendor build fails closed; no
+numeric fallback or latest-GA alias is permitted.
 
 ### JDK 21 runtime floor
 
