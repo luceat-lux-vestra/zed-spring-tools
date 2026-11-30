@@ -98,3 +98,16 @@ test("a registry owner cannot outlive its root or change freeze into silent nati
   }).join("\n"),/orphan dependency root owner/);
   assert.match(evaluate(".github/dependabot.yml",source=>source+"\n  - package-ecosystem: "+companionOwner.provenance.ecosystem+"\n    directory: "+companionOwner.provenance.directory+"\n").join("\n"),/dependency root strategy mismatch/);
 });
+
+test("Java selector is native, unique and full-platform scoped",()=>{
+  const platform=".github/workflows/platform-validation.yml";
+  assert.match(evaluate(platform,s=>s.replace("java-version-file: .java-version",'java-version: "25"')).join("\n"),/Java maintenance consumer/);
+  assert.match(evaluate(platform,s=>s.replace('or . == ".java-version"','or . == "not-the-selector"')).join("\n"),/Java maintenance consumer/);
+  assert.match(evaluate(".java-version",()=> "lts/*").join("\n"),/Java maintenance selector ownership/);
+  assert.match(mutateRegistry(entries=>{entries.find(e=>e.provenance?.selector_file===".java-version").provenance.selector="25";}).join("\n"),/Java maintenance selector ownership/);
+});
+test("Java compatibility floors remain scoped and patch-fresh",()=>{
+  assert.match(evaluate(ci,s=>s.replace('java-version: "21"','java-version: "25"')).join("\n"),/Java compatibility floor ownership invalid rust/);
+  assert.match(evaluate(ci,s=>s.replace('java-version: "21"\n          check-latest: true','java-version: "21"\n          check-latest: false')).join("\n"),/Java compatibility floor ownership invalid rust/);
+  assert.match(mutateRegistry(entries=>{entries.find(e=>e.provenance?.job==="spring-runtime-floor"&&e.provenance?.selector==="21").revisit.constraint="EVIDENCE";}).join("\n"),/Java compatibility floor ownership invalid spring-runtime-floor/);
+});

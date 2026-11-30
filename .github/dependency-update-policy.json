@@ -497,17 +497,20 @@
     },
     {
       "id": "java-lts-major",
-      "source": "Build JDK and runtime floor",
+      "source": "Current Java LTS maintenance selector",
       "source_paths": [
-        ".github/workflows/ci.yml",
+        ".java-version",
         ".github/workflows/platform-validation.yml",
         "scripts/platform-validation.mjs"
       ],
       "strategy": "UPDATE_PR",
-      "authority": "Vendor supported Java LTS roadmap",
-      "mechanism": "Follow patches via setup-java check-latest; review next LTS major in PR with six-tuple support and preserved JDK 21 floor.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Native platform oracle reads JAVA_LTS; independent JDK 21 floor."
+      "authority": "https://api.adoptium.net/v3/info/available_releases",
+      "mechanism": "Tracked .java-version owns the current LTS major; setup-java selects latest patch, existing central drift audit requests reviewed major migration after provider and six-native-tuple support validation. No parallel updater.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Six native platform jobs consume the same tracked selector, check latest patch, and independently compare java and javac major against the file. Selector-only changes trigger full platform validation.",
+      "provenance": {
+        "selector_file": ".java-version"
+      }
     },
     {
       "id": "runner-ubuntu-26.04-arm",
@@ -593,6 +596,52 @@
       "mechanism": "ubuntu-latest, macos-latest and windows-latest; producer and consumer labels agree; verify actual OS and architecture.",
       "owner": "luceat-lux-vestra/zed-spring-tools#221",
       "validation": "Native six-tuple and x64 floor evidence; cache policy regression tests."
+    },
+    {
+      "id": "java-floor-codelens-compile",
+      "source": "Declared minimum Java compatibility test: rust",
+      "source_paths": [
+        ".github/workflows/ci.yml"
+      ],
+      "strategy": "REVIEWED_FREEZE",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/COMPATIBILITY.md#java-matrix",
+      "mechanism": "Keep the declared compatibility major for this exact job only; continue latest patch selection, not a fixed JDK patch.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Exact job and selector 21, Temurin, check-latest true, and existing compile or runtime test remains mandatory when applicable.",
+      "provenance": {
+        "selector": "21",
+        "job": "rust"
+      },
+      "revisit": {
+        "constraint": "COMPATIBILITY",
+        "review_by": "2027-02-22",
+        "rationale": "The required rust component compiles the active CodeLens Maven fixture with java.version 21; using only latest LTS would stop verifying the supported compile floor.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/.github/workflows/ci.yml; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/tests/fixtures/spring-codelens-showcase/pom.xml; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/COMPATIBILITY.md#java-matrix",
+        "trigger": "Declared minimum supported Java major changes, vendor support/security exposure, test contract changes, or review deadline."
+      }
+    },
+    {
+      "id": "java-floor-spring-runtime",
+      "source": "Declared minimum Java compatibility test: spring-runtime-floor",
+      "source_paths": [
+        ".github/workflows/platform-validation.yml"
+      ],
+      "strategy": "REVIEWED_FREEZE",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/COMPATIBILITY.md#java-matrix",
+      "mechanism": "Keep the declared compatibility major for this exact job only; continue latest patch selection, not a fixed JDK patch.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Exact job and selector 21, Temurin, check-latest true, and existing compile or runtime test remains mandatory when applicable.",
+      "provenance": {
+        "selector": "21",
+        "job": "spring-runtime-floor"
+      },
+      "revisit": {
+        "constraint": "COMPATIBILITY",
+        "review_by": "2027-02-22",
+        "rationale": "Independent native Linux x64 smoke launches the real pinned standalone Spring runtime, drives LSP initialize and shutdown; the six-platform current-LTS matrix does not establish the minimum JDK21 runtime claim.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/.github/workflows/platform-validation.yml; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/scripts/spring-runtime-smoke.mjs; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/COMPATIBILITY.md#java-matrix",
+        "trigger": "Declared minimum supported Java major changes, vendor support/security exposure, test contract changes, or review deadline."
+      }
     }
   ]
 }

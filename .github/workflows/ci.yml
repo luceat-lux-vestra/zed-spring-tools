@@ -80,7 +80,7 @@ jobs:
         with:
           persist-credentials: false
       # Java 21 is intentional here: this required job proves the declared JDK
-      # floor. M5 platform validation separately drives the latest LTS, JDK 25.
+      # floor. Platform validation separately drives the LTS in .java-version.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
         with:

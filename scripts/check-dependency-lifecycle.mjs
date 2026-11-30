@@ -103,6 +103,42 @@ export function validateLifecycle(paths, read, now = new Date().toISOString().sl
   }
   const ci=read(".github/workflows/ci.yml");
   const drift=read(".github/workflows/repository-drift.yml");
+  // One native maintenance selector plus two deliberately scoped compatibility
+  // tests. Check the reviewed job shapes rather than accepting arbitrary Java
+  // expressions or a second runtime authority.
+  const platformPath = ".github/workflows/platform-validation.yml";
+  const platform = read(platformPath);
+  const javaPath = ".java-version";
+  const javaOwner = entries.filter(e => e.strategy === "UPDATE_PR" &&
+    e.provenance?.selector_file === javaPath);
+  if (!tracked.has(javaPath) || !/^[1-9][0-9]*$/.test(tracked.has(javaPath) ? read(javaPath).trim() : "") ||
+      javaOwner.length !== 1 || ![javaPath, platformPath, "scripts/platform-validation.mjs"].every(p => javaOwner[0]?.source_paths.includes(p)) ||
+      Object.hasOwn(javaOwner[0]?.provenance ?? {}, "selector") || Object.hasOwn(javaOwner[0]?.provenance ?? {}, "selector_blob"))
+    fail("Java maintenance selector ownership invalid");
+  const jobBody = (workflow, id) => workflow.split(new RegExp("^  " + id + ":[ \\t]*$", "m"))[1]?.split(/^  [\w-]+:[ \t]*$/m)[0] ?? "";
+  const javaStep = body => body.split(/^      - /m).filter(s => /^uses: actions\/setup-java@[0-9a-f]{40}(?:\s|$)/.test(s));
+  const latest = step => /^          check-latest: true[ \t]*$/m.test(step);
+  const maintenanceSteps = javaStep(jobBody(platform, "platform"));
+  if (maintenanceSteps.length !== 1 || !/^          java-version-file: \.java-version[ \t]*$/m.test(maintenanceSteps[0] ?? "") ||
+      /^          java-version:/m.test(maintenanceSteps[0] ?? "") || !/^          distribution: microsoft[ \t]*$/m.test(maintenanceSteps[0] ?? "") ||
+      !latest(maintenanceSteps[0] ?? "") || /\bJAVA_LTS\b/.test(platform) ||
+      !platform.includes('or . == ".java-version"') ||
+      !read("scripts/platform-validation.mjs").includes('new URL("../.java-version", import.meta.url)'))
+    fail("Java maintenance consumer or platform selector scope invalid");
+  for (const [path, body, job] of [
+    [".github/workflows/ci.yml", ci, "rust"],
+    [platformPath, platform, "spring-runtime-floor"],
+  ]) {
+    const steps = javaStep(jobBody(body, job));
+    const owners = entries.filter(e => e.strategy === "REVIEWED_FREEZE" && e.revisit?.constraint === "COMPATIBILITY" &&
+      e.provenance?.job === job && e.source_paths.includes(path) && /^[1-9][0-9]*$/.test(e.provenance?.selector ?? ""));
+    const selector = owners[0]?.provenance?.selector;
+    const literal = (steps[0] ?? "").match(/^          java-version: ["']?([1-9][0-9]*)["']?[ \t]*$/m)?.[1];
+    if (owners.length !== 1 || steps.length !== 1 || literal !== selector ||
+        /^          java-version-file:/m.test(steps[0] ?? "") || !/^          distribution: temurin[ \t]*$/m.test(steps[0] ?? "") || !latest(steps[0] ?? ""))
+      fail("Java compatibility floor ownership invalid " + job);
+  }
+
   if(!/go-version:\s*['"]stable['"]\s*\n\s*check-latest: true/.test(ci)||!ci.includes("bash .github/scripts/check-actions-security.sh")) fail("managed actionlint channel absent");
   const security=ci.split(/^  workflow-security:[ \t]*$/m)[1]?.split(/^  [\w-]+:[ \t]*$/m)[0]??"";
   const header=security.split(/^    steps:[ \t]*$/m)[0];

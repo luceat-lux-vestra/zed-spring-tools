@@ -5,7 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const EXPECTED_JAVA_MAJOR = Number(requiredEnv("JAVA_LTS"));
+const javaSelector = fs.readFileSync(new URL("../.java-version", import.meta.url), "utf8").trim();
+if (!/^[1-9][0-9]*$/.test(javaSelector)) throw new Error("Invalid tracked Java maintenance major: " + JSON.stringify(javaSelector));
+const EXPECTED_JAVA_MAJOR = Number(javaSelector);
 const EXPECTED_RUST_CHANNEL = "stable";
 
 const expectedOs = requiredEnv("EXPECTED_OS");
