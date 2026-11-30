@@ -118,3 +118,14 @@ test("Java compatibility floor remains scoped and patch-fresh",()=>{
   assert.match(evaluate(platform,s=>s.replace('java-version: "21"\n          check-latest: true','java-version: "21"\n          check-latest: false')).join("\n"),/Java compatibility floor ownership invalid spring-runtime-floor/);
   assert.match(mutateRegistry(entries=>{entries.find(e=>e.provenance?.job==="spring-runtime-floor"&&e.provenance?.selector==="21").revisit.constraint="EVIDENCE";}).join("\n"),/Java compatibility floor ownership invalid spring-runtime-floor/);
 });
+
+test("provider-gap runner ownership and native cache identity fail closed",()=>{
+  const platform=".github/workflows/platform-validation.yml";
+  const producer=".github/workflows/rust-platform-main-cache-seed.yml";
+  const runnerOwner=registry.entries.find(e=>e.strategy==="UPDATE_PR" && e.provenance?.label && e.source_paths.includes(platform) && e.source_paths.includes(producer));
+  assert.ok(runnerOwner);
+  const label=runnerOwner.provenance.label;
+  assert.match(mutateRegistry(entries=>{entries.find(e=>e.id===runnerOwner.id).authority="https://example.invalid";}).join("\n"),/invalid provider GA runner ownership/);
+  assert.match(mutateRegistry(entries=>{entries.find(e=>e.id===runnerOwner.id).source_paths.push(".github/workflows/java-lts.yml");}).join("\n"),/stale or incomplete explicit runner scope/);
+  assert.match(evaluate(producer,s=>s.replace("runner: "+label,"runner: ubuntu-latest")).join("\n"),/native runner cache producer\/consumer mismatch/);
+});

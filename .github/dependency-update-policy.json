@@ -528,41 +528,29 @@
         ".github/workflows/repository-drift.yml",
         ".github/workflows/rust-main-cache-seed.yml"
       ],
-      "strategy": "REVIEWED_FREEZE",
-      "authority": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
-      "mechanism": "Explicit architecture label until compatible moving alias or reviewed GA replacement; no bespoke updater.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Native architecture/OS oracle, JDK floor and exact-head Merge Gate.",
+      "strategy": "UPDATE_PR",
+      "authority": "https://github.com/actions/runner-images",
+      "mechanism": "Existing central read-only provider GA audit and reviewed PR; preserve native architecture and free standard runner capability. No equivalent moving standard runner alias. Provider GA announcement: https://github.com/actions/runner-images/issues/14747",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Exact-head Merge Gate and actual native OS/architecture/runtime evidence; update cache producer and consumer labels together; never silently fall back to another architecture.",
       "provenance": {
         "label": "ubuntu-26.04-arm"
-      },
-      "revisit": {
-        "review_by": "2027-02-22",
-        "rationale": "Current GA ARM64 runner required; GitHub has no equivalent moving ARM64 Ubuntu alias.",
-        "evidence": "GitHub hosted runner reference; docs/platform-validation.md; #215 six-native-tuple evidence.",
-        "trigger": "Provider introduces equivalent moving alias or newer supported GA image, compatibility/security change, or review deadline."
       }
     },
     {
-      "id": "runner-macos-15-intel",
-      "source": "Architecture-specific runner macos-15-intel",
+      "id": "runner-macos-26-intel",
+      "source": "Architecture-specific runner macos-26-intel",
       "source_paths": [
         ".github/workflows/platform-validation.yml",
         ".github/workflows/rust-platform-main-cache-seed.yml"
       ],
-      "strategy": "REVIEWED_FREEZE",
-      "authority": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
-      "mechanism": "Explicit architecture label until compatible moving alias or reviewed GA replacement; no bespoke updater.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Native architecture/OS oracle, JDK floor and exact-head Merge Gate.",
+      "strategy": "UPDATE_PR",
+      "authority": "https://github.com/actions/runner-images",
+      "mechanism": "Existing central read-only provider GA audit and reviewed PR; preserve native architecture and free standard runner capability. No equivalent moving standard runner alias. Provider GA announcement: https://github.com/actions/runner-images/issues/13739",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Exact-head Merge Gate and actual native OS/architecture/runtime evidence; update cache producer and consumer labels together; never silently fall back to another architecture.",
       "provenance": {
-        "label": "macos-15-intel"
-      },
-      "revisit": {
-        "review_by": "2027-02-22",
-        "rationale": "Intel-native compatibility tuple has no equivalent moving alias; macos-latest is ARM64.",
-        "evidence": "GitHub hosted runner reference; docs/platform-validation.md; #215 six-native-tuple evidence.",
-        "trigger": "Provider introduces equivalent moving alias or newer supported GA image, compatibility/security change, or review deadline."
+        "label": "macos-26-intel"
       }
     },
     {
@@ -572,19 +560,13 @@
         ".github/workflows/platform-validation.yml",
         ".github/workflows/rust-platform-main-cache-seed.yml"
       ],
-      "strategy": "REVIEWED_FREEZE",
-      "authority": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
-      "mechanism": "Explicit architecture label until compatible moving alias or reviewed GA replacement; no bespoke updater.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Native architecture/OS oracle, JDK floor and exact-head Merge Gate.",
+      "strategy": "UPDATE_PR",
+      "authority": "https://github.com/actions/runner-images",
+      "mechanism": "Existing central read-only provider GA audit and reviewed PR; preserve native architecture and free standard runner capability. No equivalent moving standard runner alias. Provider GA announcement: https://github.com/actions/runner-images/issues/14592",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Exact-head Merge Gate and actual native OS/architecture/runtime evidence; update cache producer and consumer labels together; never silently fall back to another architecture.",
       "provenance": {
         "label": "windows-11-arm"
-      },
-      "revisit": {
-        "review_by": "2027-02-22",
-        "rationale": "Native Windows ARM64 validated tuple; no equivalent moving ARM64 alias and VS2026 image equivalence is not yet proven.",
-        "evidence": "GitHub hosted runner reference; docs/platform-validation.md; #215 six-native-tuple evidence.",
-        "trigger": "Provider introduces equivalent moving alias or newer supported GA image, compatibility/security change, or review deadline."
       }
     },
     {

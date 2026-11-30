@@ -37,7 +37,7 @@ that single final gate while a non-applicable PR remains green.
 | --- | --- | --- |
 | Linux | x86_64 | `ubuntu-latest` |
 | Linux | arm64 | `ubuntu-26.04-arm` |
-| macOS | x86_64 | `macos-15-intel` |
+| macOS | x86_64 | `macos-26-intel` |
 | macOS | arm64 | `macos-latest` |
 | Windows | x86_64 | `windows-latest` |
 | Windows | arm64 | `windows-11-arm` |
@@ -45,6 +45,11 @@ that single final gate while a non-applicable PR remains green.
 Each tuple executes the same product-contract and real-runtime evidence. Moving labels follow GitHub's production image channels only where native architecture is retained. Cache producer and validation consumer select identical images. Architecture-specific labels have finite provider-gap ownership in `.github/dependency-update-policy.json`; a compatible GA replacement requires fresh native evidence.
 
 ### Layer 1 — native substrate and product contracts
+
+The explicit architecture-specific standard runner labels are managed by the
+central provider GA audit and reviewed update PRs (not compatibility freezes).
+Keep platform and protected-main cache producer labels aligned when the provider
+changes a native image; the current provider target is resolved by the audit.
 
 The workflow records and asserts the real runner OS/architecture, checks the
 repository's native path/filesystem assumptions, validates wrapper selection,

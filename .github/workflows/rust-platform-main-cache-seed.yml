@@ -35,7 +35,7 @@ jobs:
             runner: ubuntu-latest
             rust_cache_key: platform-linux-x86_64
           - id: macos-x86_64
-            runner: macos-15-intel
+            runner: macos-26-intel
             rust_cache_key: platform-macos-x86_64
           - id: macos-arm64
             runner: macos-latest
