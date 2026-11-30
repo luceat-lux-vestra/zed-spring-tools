@@ -313,19 +313,20 @@
         "tests/fixtures/spring-boot-basic/pom.xml"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "docs/gradle-axis-resolution.md and paired Spring fixture manifests",
-      "mechanism": "Retain the paired comparison input and deliberate old-version diagnostic subject; refresh Maven and Gradle controls together with fresh capability evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/scripts/d007-standalone-capability-regression.mjs",
+      "mechanism": "Maintain the controlled fixture input for the exact diagnostic or paired build-system reproduction. Refresh coordinated versions and affected evidence together, not as independent automated bumps.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Verify exact manifest/settings identity, retain the specific diagnostic or positive/negative paired control, and rerun the affected D007/fixture evidence on any coordinated refresh. No runtime support expansion inferred.",
       "provenance": {
         "ecosystem": "maven",
         "directory": "/tests/fixtures/spring-boot-basic"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "A unilateral version bump changes the paired control or erases the version-diagnostic subject.",
-        "evidence": "docs/gradle-axis-resolution.md and paired Spring fixture manifests",
-        "trigger": "New fixture contract, dependency security exposure, capability refresh, or review deadline."
+        "rationale": "D007 regression copies the Maven fixture and asserts BOOT_VERSION_VALIDATION_CODE, exact 3.5.6 newer-patch message, upgrade quick fix and target 3.5.6 from a deterministic release catalog. The 3.5.5 parent is an intentional input; an independent bump could erase this test subject.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/scripts/d007-standalone-capability-regression.mjs#L1150-L1211; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/scripts/d007-standalone-capability-regression.mjs#L3136-L3180; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/docs/d007-zed-desktop-validation.md; tests/fixtures/spring-boot-basic/pom.xml (blob b2339b00e8d286e934db579d5e0311a61df8dc84)",
+        "trigger": "Security exposure, diagnostic catalog/fixture contract change, upstream standalone project-model fix, capability refresh, or existing review deadline; reassess active native ownership if the root stops being a controlled test input.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -336,19 +337,20 @@
         "tests/fixtures/spring-boot-gradle/settings.gradle"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "docs/gradle-axis-resolution.md and paired Spring fixture manifests",
-      "mechanism": "Retain the paired comparison input and deliberate old-version diagnostic subject; refresh Maven and Gradle controls together with fresh capability evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/tests/fixtures/spring-boot-gradle/build.gradle",
+      "mechanism": "Maintain the controlled fixture input for the exact diagnostic or paired build-system reproduction. Refresh coordinated versions and affected evidence together, not as independent automated bumps.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Verify exact manifest/settings identity, retain the specific diagnostic or positive/negative paired control, and rerun the affected D007/fixture evidence on any coordinated refresh. No runtime support expansion inferred.",
       "provenance": {
         "ecosystem": "gradle",
         "directory": "/tests/fixtures/spring-boot-gradle"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "A unilateral version bump changes the paired control or erases the version-diagnostic subject.",
-        "evidence": "docs/gradle-axis-resolution.md and paired Spring fixture manifests",
-        "trigger": "New fixture contract, dependency security exposure, capability refresh, or review deadline."
+        "rationale": "Boot 3.5.0 is a deliberate older-version diagnostic subject on build.gradle, paired with the Maven control. The D007 desktop harness stages both roots; historical JDT-fed diagnostics are not claimed as standalone D007 proof.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/tests/fixtures/spring-boot-gradle/build.gradle#L1-L15; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/docs/gradle-axis-resolution.md#L155-L165; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/scripts/d007-zed-desktop-validation.mjs#L12-L15; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/LIMITATIONS.md; tests/fixtures/spring-boot-gradle/build.gradle (blob 492429e26237082740726e0955a3145d896236bc); tests/fixtures/spring-boot-gradle/settings.gradle (blob aa812c0dd28a117a7a3807c544eacccf899441e5)",
+        "trigger": "Security exposure, diagnostic catalog/fixture contract change, upstream standalone project-model fix, capability refresh, or existing review deadline; reassess active native ownership if the root stops being a controlled test input.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -376,19 +378,20 @@
         "tests/fixtures/spring-modulith-gradle/settings.gradle"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "docs/gradle-axis-resolution.md and paired Spring fixture manifests",
-      "mechanism": "Retain the paired comparison input and deliberate old-version diagnostic subject; refresh Maven and Gradle controls together with fresh capability evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/tests/fixtures/spring-modulith-gradle/build.gradle",
+      "mechanism": "Maintain the controlled fixture input for the exact diagnostic or paired build-system reproduction. Refresh coordinated versions and affected evidence together, not as independent automated bumps.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Verify exact manifest/settings identity, retain the specific diagnostic or positive/negative paired control, and rerun the affected D007/fixture evidence on any coordinated refresh. No runtime support expansion inferred.",
       "provenance": {
         "ecosystem": "gradle",
         "directory": "/tests/fixtures/spring-modulith-gradle"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "A unilateral version bump changes the paired control or erases the version-diagnostic subject.",
-        "evidence": "docs/gradle-axis-resolution.md and paired Spring fixture manifests",
-        "trigger": "New fixture contract, dependency security exposure, capability refresh, or review deadline."
+        "rationale": "The paired Gradle inventory-app arm uses identical Boot 3.5.5 and Modulith 1.4.12 with the intentional cross-module violation. D007 documents the standalone source-output mismatch (bin versus build/classes/java/main) and rejects Gradle Modulith support claims. Retain as the comparison/reproduction input until an upstream fix is validated, not as positive runtime evidence.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/tests/fixtures/spring-modulith-gradle/build.gradle#L1-L14; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/docs/gradle-axis-resolution.md#L155-L165; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/docs/capability-inventory.md; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/LIMITATIONS.md; tests/fixtures/spring-modulith-gradle/build.gradle (blob ac44835b33daab9b2debd410d5ce240f192f59ff); tests/fixtures/spring-modulith-gradle/settings.gradle (blob 742b00e91fdfd2862f09a43e9a95a53dac150728)",
+        "trigger": "Security exposure, diagnostic catalog/fixture contract change, upstream standalone project-model fix, capability refresh, or existing review deadline; reassess active native ownership if the root stops being a controlled test input.",
+        "constraint": "EVIDENCE"
       }
     },
     {
@@ -398,19 +401,20 @@
         "tests/fixtures/spring-modulith-maven/pom.xml"
       ],
       "strategy": "REVIEWED_FREEZE",
-      "authority": "docs/gradle-axis-resolution.md and paired Spring fixture manifests",
-      "mechanism": "Retain the paired comparison input and deliberate old-version diagnostic subject; refresh Maven and Gradle controls together with fresh capability evidence.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Check exact manifest path and finite review; any refresh must re-run the affected experimental or capability gate.",
+      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/scripts/d007-standalone-capability-regression.mjs",
+      "mechanism": "Maintain the controlled fixture input for the exact diagnostic or paired build-system reproduction. Refresh coordinated versions and affected evidence together, not as independent automated bumps.",
+      "owner": "luceat-lux-vestra/zed-spring-tools#227",
+      "validation": "Verify exact manifest/settings identity, retain the specific diagnostic or positive/negative paired control, and rerun the affected D007/fixture evidence on any coordinated refresh. No runtime support expansion inferred.",
       "provenance": {
         "ecosystem": "maven",
         "directory": "/tests/fixtures/spring-modulith-maven"
       },
       "revisit": {
         "review_by": "2027-02-22",
-        "rationale": "A unilateral version bump changes the paired control or erases the version-diagnostic subject.",
-        "evidence": "docs/gradle-axis-resolution.md and paired Spring fixture manifests",
-        "trigger": "New fixture contract, dependency security exposure, capability refresh, or review deadline."
+        "rationale": "D007 copies and compiles inventory-app-maven, then checks project selection, metadata refresh, deliberate non-exposed type violation and structure markers. Boot 3.5.5 and Modulith 1.4.12 match the Gradle comparison arm; retain the controlled inputs when reproducing project-model behavior.",
+        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/scripts/d007-standalone-capability-regression.mjs#L2547-L2582; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/scripts/d007-standalone-capability-regression.mjs#L2653-L2740; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/docs/capability-inventory.md; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/3c8fbaaae977e2d5777afb644a708405f1c97cd2/LIMITATIONS.md; tests/fixtures/spring-modulith-maven/pom.xml (blob f6b057976f0171c466b98b7c7f5b57168b82f37c)",
+        "trigger": "Security exposure, diagnostic catalog/fixture contract change, upstream standalone project-model fix, capability refresh, or existing review deadline; reassess active native ownership if the root stops being a controlled test input.",
+        "constraint": "EVIDENCE"
       }
     },
     {
