@@ -5,8 +5,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const javaSelector = fs.readFileSync(new URL("../.java-version", import.meta.url), "utf8").trim();
-if (!/^[1-9][0-9]*$/.test(javaSelector)) throw new Error("Invalid tracked Java maintenance major: " + JSON.stringify(javaSelector));
+const javaSelector = requiredEnv("EXPECTED_JAVA_MAJOR");
+if (!/^[1-9][0-9]*$/.test(javaSelector) || !Number.isSafeInteger(Number(javaSelector))) throw new Error("Invalid resolved Java maintenance major: " + JSON.stringify(javaSelector));
 const EXPECTED_JAVA_MAJOR = Number(javaSelector);
 const EXPECTED_RUST_CHANNEL = "stable";
 
@@ -63,6 +63,7 @@ const evidence = {
   runtime: {
     node: nodeVersion,
     nodeLts: process.release.lts,
+    expectedJavaMajor: EXPECTED_JAVA_MAJOR,
     java: firstLine(javaVersion),
     javac: firstLine(javacVersion),
     rustc: firstLine(rustcVersion),

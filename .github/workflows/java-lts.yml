@@ -1,0 +1,31 @@
+name: Resolve current Java LTS
+
+on:
+  workflow_call:
+    outputs:
+      major:
+        value: ${{ jobs.resolve.outputs.major }}
+
+permissions: {}
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      major: ${{ steps.resolve.outputs.major }}
+    steps:
+      - id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+          major="$(curl --disable --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 30 https://api.adoptium.net/v3/info/available_releases | jq -er '
+            if (.most_recent_lts | type) == "number"
+               and (.available_lts_releases | type) == "array"
+               and (.available_lts_releases | length) > 0
+               and all(.available_lts_releases[]; type == "number" and . > 0 and floor == .)
+               and .most_recent_lts == (.available_lts_releases | max)
+            then .most_recent_lts else error("invalid Java LTS metadata") end
+          ')"
+          [[ "$major" =~ ^[1-9][0-9]*$ ]]
+          printf 'major=%s\n' "$major" >> "$GITHUB_OUTPUT"

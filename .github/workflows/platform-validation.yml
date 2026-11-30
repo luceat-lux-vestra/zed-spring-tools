@@ -2,7 +2,10 @@ name: Platform Validation
 
 on:
   workflow_call:
-  workflow_dispatch:
+    inputs:
+      java_lts:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -57,7 +60,9 @@ jobs:
                     or startswith(".cargo/")
                     or . == "rust-toolchain"
                     or . == "rust-toolchain.toml"
-                    or . == ".java-version"
+                    or . == ".github/workflows/java-lts.yml"
+                    or . == ".github/workflows/platform-validation-manual.yml"
+                    or . == ".github/workflows/ci.yml"
                     or startswith("src/")
                     or startswith("coordinator/")
                     or startswith("protocol/")
@@ -120,6 +125,7 @@ jobs:
             rust_cache_key: platform-windows-arm64
     runs-on: ${{ matrix.runner }}
     env:
+      EXPECTED_JAVA_MAJOR: ${{ inputs.java_lts }}
       EXPECTED_OS: ${{ matrix.expected_os }}
       EXPECTED_ARCH: ${{ matrix.expected_arch }}
       PLATFORM_EVIDENCE: ${{ github.workspace }}/platform-evidence.json
@@ -137,7 +143,7 @@ jobs:
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
         with:
           distribution: microsoft
-          java-version-file: .java-version
+          java-version: ${{ inputs.java_lts }}
           check-latest: true
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}

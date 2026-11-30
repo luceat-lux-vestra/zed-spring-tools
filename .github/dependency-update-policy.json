@@ -497,19 +497,22 @@
     },
     {
       "id": "java-lts-major",
-      "source": "Current Java LTS maintenance selector",
+      "source": "Execution-time newest Java LTS maintenance channel",
       "source_paths": [
-        ".java-version",
+        ".github/workflows/java-lts.yml",
+        ".github/workflows/ci.yml",
         ".github/workflows/platform-validation.yml",
+        ".github/workflows/platform-validation-manual.yml",
         "scripts/platform-validation.mjs"
       ],
-      "strategy": "UPDATE_PR",
+      "strategy": "CHANNEL",
       "authority": "https://api.adoptium.net/v3/info/available_releases",
-      "mechanism": "Tracked .java-version owns the current LTS major; setup-java selects latest patch, existing central drift audit requests reviewed major migration after provider and six-native-tuple support validation. No parallel updater.",
+      "mechanism": "Read-only official Adoptium LTS metadata resolver; one isolated local reusable invocation per CI or manual run, forward the exact output without fallback; setup-java check-latest selects current patch.",
       "owner": "luceat-lux-vestra/zed-spring-tools#227",
-      "validation": "Six native platform jobs consume the same tracked selector, check latest patch, and independently compare java and javac major against the file. Selector-only changes trigger full platform validation.",
+      "validation": "Primary CodeLens Maven compile and all six native platform jobs validate actual Java and javac major against the shared output, retain runtime evidence; explicit JDK21 floor remains independent.",
       "provenance": {
-        "selector_file": ".java-version"
+        "resolver": "adoptium-lts/v1",
+        "resolver_path": ".github/workflows/java-lts.yml"
       }
     },
     {
@@ -596,29 +599,6 @@
       "mechanism": "ubuntu-latest, macos-latest and windows-latest; producer and consumer labels agree; verify actual OS and architecture.",
       "owner": "luceat-lux-vestra/zed-spring-tools#221",
       "validation": "Native six-tuple and x64 floor evidence; cache policy regression tests."
-    },
-    {
-      "id": "java-floor-codelens-compile",
-      "source": "Declared minimum Java compatibility test: rust",
-      "source_paths": [
-        ".github/workflows/ci.yml"
-      ],
-      "strategy": "REVIEWED_FREEZE",
-      "authority": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/COMPATIBILITY.md#java-matrix",
-      "mechanism": "Keep the declared compatibility major for this exact job only; continue latest patch selection, not a fixed JDK patch.",
-      "owner": "luceat-lux-vestra/zed-spring-tools#227",
-      "validation": "Exact job and selector 21, Temurin, check-latest true, and existing compile or runtime test remains mandatory when applicable.",
-      "provenance": {
-        "selector": "21",
-        "job": "rust"
-      },
-      "revisit": {
-        "constraint": "COMPATIBILITY",
-        "review_by": "2027-02-22",
-        "rationale": "The required rust component compiles the active CodeLens Maven fixture with java.version 21; using only latest LTS would stop verifying the supported compile floor.",
-        "evidence": "https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/.github/workflows/ci.yml; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/tests/fixtures/spring-codelens-showcase/pom.xml; https://github.com/luceat-lux-vestra/zed-spring-tools/blob/347c76627beb162d0ee2312a48f054b30659197b/COMPATIBILITY.md#java-matrix",
-        "trigger": "Declared minimum supported Java major changes, vendor support/security exposure, test contract changes, or review deadline."
-      }
     },
     {
       "id": "java-floor-spring-runtime",
