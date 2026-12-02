@@ -425,14 +425,14 @@ jobs:
 
       - name: Initialize PR-only CodeQL runtime
         if: ${{ github.event.pull_request.draft == false && steps.codeql_runtime_scope.outcome == 'success' && steps.codeql_runtime_scope.outputs.required == 'true' }}
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: actions
           build-mode: none
 
       - name: Analyze PR-only CodeQL runtime without upload
         if: ${{ github.event.pull_request.draft == false && steps.codeql_runtime_scope.outcome == 'success' && steps.codeql_runtime_scope.outputs.required == 'true' }}
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:actions"
           upload: never
