@@ -18,7 +18,7 @@ zed_extension_api = "=0.7.0"
 # Keep the normal reviewed dependency PR, lockfile, notices and real stable WASM
 # build as the acceptance boundary. See https://docs.rs/crate/typed-path/latest
 # and https://github.com/chipsenkbeil/typed-path/blob/main/CHANGELOG.md.
-zip = { version = "=7.1.0", default-features = false, features = ["deflate-flate2"] }
+zip = { version = "=9.8.2", default-features = false, features = ["deflate-flate2"] }
 
 [profile.release]
 lto = true
