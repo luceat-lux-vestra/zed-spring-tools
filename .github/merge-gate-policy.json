@@ -89,7 +89,7 @@
         {
           "job": "rust",
           "name": "rust",
-          "proves": "The extension crate formats, passes clippy with warnings denied, passes `cargo test --locked`, and builds for `wasm32-wasip2` — the target the extension registry ships. It also compiles the active CodeLens Maven fixture on the supported JDK 21 floor. It does not prove anything about Spring Tools behaviour."
+          "proves": "The extension crate formats, passes clippy with warnings denied, passes `cargo test --locked`, and builds for `wasm32-wasip2` — the target the extension registry ships. It also compiles the active CodeLens Maven fixture on the execution-time current Java LTS, preserving its declared Java target. It does not prove anything about Spring Tools behaviour."
         },
         {
           "job": "coordinator",
@@ -121,11 +121,18 @@
       "integration_id": 15368
     },
     {
+      "context": "java-lts",
+      "class": "advisory",
+      "workflow": "ci.yml",
+      "job": "java-lts",
+      "proves": "Isolated public LTS metadata resolution; both rust and Platform Validation require this exact successful output. Resolver failure skips those components, which keeps the existing six-component Merge Gate closed. No manual version override."
+    },
+    {
       "context": "platform",
       "class": "advisory",
       "workflow": "platform-validation.yml",
       "job": "platform",
-      "proves": "Each native Linux, macOS and Windows x86_64/arm64 leg validates actual OS/architecture, stable Rust, current Node LTS and build JDK; runs native path/wrapper probes, coordinator contracts and Rust tests; checksum-verifies the canonical standalone Spring runtime from protocol/spring-artifacts.json, launches the production JVM vector and drives real LSP initialization, Java/properties open, Boot discovery without JDT LS, local GAV fallback, properties completion, absence of retired private Java callbacks and bounded shutdown. Headless evidence only; not Zed desktop or Registry lifecycle proof."
+      "proves": "Each native Linux, macOS and Windows x86_64/arm64 leg validates actual OS/architecture, stable Rust, current Node LTS and the shared execution-time Java LTS major; runs native path/wrapper probes, coordinator contracts and Rust tests; checksum-verifies and launches the canonical standalone Spring runtime from protocol/spring-artifacts.json for real headless LSP initialize, Java/properties open, Boot discovery without JDT LS, local GAV fallback, properties completion, absence of retired private callbacks and bounded shutdown. This does not prove Zed desktop or Registry lifecycle."
     },
     {
       "context": "spring-runtime-floor",

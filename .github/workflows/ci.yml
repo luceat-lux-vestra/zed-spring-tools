@@ -26,7 +26,12 @@ concurrency:
 # records the exact component set so removing, renaming, or bypassing one cannot
 # silently weaken the live merge contract.
 jobs:
+  java-lts:
+    uses: ./.github/workflows/java-lts.yml # zizmor: ignore[self-repository] the managed actionlint release rejects GitHub's newer $/ self-repository syntax; see dependency policy.
+    permissions: {}
+
   rust:
+    needs: [java-lts]
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 30
     env:
@@ -79,14 +84,27 @@ jobs:
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
         with:
           persist-credentials: false
-      # Java 21 is intentional here: this required job proves the declared JDK
-      # floor. M5 platform validation separately drives the latest LTS, JDK 25.
+      # The ordinary build follows the run-level newest LTS; Maven's declared
+      # bytecode target and the dedicated runtime floor remain independent.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: ${{ needs.java-lts.outputs.major }}
           check-latest: true
+      - name: Verify current LTS build JDK
+        if: ${{ steps.scope.outputs.docs_only != 'true' }}
+        env:
+          EXPECTED_JAVA_MAJOR: ${{ needs.java-lts.outputs.major }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_JAVA_MAJOR" =~ ^[1-9][0-9]*$ ]]
+          java -version
+          javac -version
+          actual="$(java -XshowSettings:properties -version 2>&1 | awk '$1 == "java.specification.version" && $2 == "=" { print $3 }')"
+          [[ "$actual" == "$EXPECTED_JAVA_MAJOR" ]]
+          [[ "$(javac -version)" =~ ^javac[[:space:]]${EXPECTED_JAVA_MAJOR}([.+-]|$) ]]
       - name: Compile active CodeLens fixture
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
         run: mvn -B -ntp -f tests/fixtures/spring-codelens-showcase/pom.xml compile
@@ -407,14 +425,14 @@ jobs:
 
       - name: Initialize PR-only CodeQL runtime
         if: ${{ github.event.pull_request.draft == false && steps.codeql_runtime_scope.outcome == 'success' && steps.codeql_runtime_scope.outputs.required == 'true' }}
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: actions
           build-mode: none
 
       - name: Analyze PR-only CodeQL runtime without upload
         if: ${{ github.event.pull_request.draft == false && steps.codeql_runtime_scope.outcome == 'success' && steps.codeql_runtime_scope.outputs.required == 'true' }}
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:actions"
           upload: never
@@ -430,6 +448,9 @@ jobs:
   platform-validation:
     name: Platform Validation
     uses: ./.github/workflows/platform-validation.yml # zizmor: ignore[self-repository] the managed actionlint release rejects GitHub's newer $/ self-repository syntax; see dependency policy.
+    needs: [java-lts]
+    with:
+      java_lts: ${{ needs.java-lts.outputs.major }}
 
   merge-gate:
     name: Merge Gate

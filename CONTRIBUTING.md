@@ -76,7 +76,9 @@ for the docs-only shortcut because CI validates them against repository state.
 The desired GitHub Flow contract is PR-gated, squash-only linear history on
 `main`; reconcile actual settings and ruleset against
 [the merge policy](.github/merge-gate-policy.json) at consequential decisions.
-Do not infer current enforcement from this document.
+Do not infer current enforcement from this document. An absent, unknown or
+insufficient required gate blocks merge; do not call missing evidence an actual
+test failure. Current composition and check-producer identity must be verified.
 
 - Branch from `main`, one branch per change, kept short-lived.
 - Name the branch for the Conventional Commit type it carries, followed by a

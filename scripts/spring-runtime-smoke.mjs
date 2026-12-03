@@ -13,6 +13,8 @@ import { springArguments } from "../coordinator/src/main.mjs";
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const MANIFEST=path.join(ROOT,"protocol","spring-artifacts.json");
 const REQUEST_TIMEOUT_MS=30_000;
+// A cold initialize also resolves the Maven project before replying. Give it
+// the same bounded startup budget as discovery, not the steady-state RPC limit.
 const DISCOVERY_TIMEOUT_MS=120_000;
 const DOWNLOAD_TIMEOUT_MS=180_000;
 const FORBIDDEN_PRIVATE_CALLBACKS=new Set([
@@ -147,8 +149,19 @@ public class StandaloneSmokeApplication {}
     child.stderr.on("data",c=>{stderr=(stderr+c.toString("utf8")).slice(-256*1024);});
     const workspaceUri=directoryUri(worktree);
     const client=new LspClient(child,[{uri:workspaceUri,name:"standalone-smoke"}]);
-    const init=await client.request("initialize",{processId:process.pid,clientInfo:{name:"zed-spring-tools-ci",version:"1"},rootUri:workspaceUri,workspaceFolders:[{uri:workspaceUri,name:"standalone-smoke"}],capabilities:{workspace:{configuration:true,applyEdit:true,workspaceFolders:true,executeCommand:{dynamicRegistration:true}},textDocument:{synchronization:{dynamicRegistration:true},publishDiagnostics:{},completion:{dynamicRegistration:true},hover:{dynamicRegistration:true}},window:{showMessage:{},workDoneProgress:true}},initializationOptions:{}});
-    assert.ok(init?.capabilities,"initialize capabilities");
+    const initializeStart=performance.now();
+    evidence.lsp.initialize={timeoutMs:DISCOVERY_TIMEOUT_MS,elapsedMs:null,status:"running"};
+    let init;
+    try{
+      init=await client.request("initialize",{processId:process.pid,clientInfo:{name:"zed-spring-tools-ci",version:"1"},rootUri:workspaceUri,workspaceFolders:[{uri:workspaceUri,name:"standalone-smoke"}],capabilities:{workspace:{configuration:true,applyEdit:true,workspaceFolders:true,executeCommand:{dynamicRegistration:true}},textDocument:{synchronization:{dynamicRegistration:true},publishDiagnostics:{},completion:{dynamicRegistration:true},hover:{dynamicRegistration:true}},window:{showMessage:{},workDoneProgress:true}},initializationOptions:{}},DISCOVERY_TIMEOUT_MS);
+      assert.ok(init?.capabilities,"initialize capabilities");
+      evidence.lsp.initialize.status="pass";
+    }catch(error){
+      evidence.lsp.initialize.status="fail";
+      throw error;
+    }finally{
+      evidence.lsp.initialize.elapsedMs=Math.round(performance.now()-initializeStart);
+    }
     client.notify("initialized",{});
     client.notify("textDocument/didOpen",{textDocument:{uri:pathToFileURL(javaSource).href,languageId:"java",version:1,text:fs.readFileSync(javaSource,"utf8")}});
     client.notify("textDocument/didOpen",{textDocument:{uri:pathToFileURL(properties).href,languageId:"spring-boot-properties",version:1,text:fs.readFileSync(properties,"utf8")}});

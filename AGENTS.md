@@ -9,9 +9,13 @@ Read the repository-local authorities before working:
 - [Release gate](docs/preview-release-gate.md), [pinned refresh gate](docs/pinned-release-refresh-gate.md) and [platform evidence](docs/platform-validation.md)
 - [Merge policy](.github/merge-gate-policy.json) and [dependency lifecycle](.github/dependency-update-policy.json)
 
-These are complementary authorities, not competing execution paths.
+EG-AI-001 owns the shared execution lifecycle; recovery owns its durable
+state protocol. Domain contracts own desired state and evidence gates, not
+competing generic execution procedures. Resolve conflicts with their owner.
 Existing implementation, policy and configuration are audit inputs. Replace
 obsolete structures directly; satisfy actual correctness, security and external
 obligations with independent evidence. Do not resurrect private Java transport,
 invent capability support or infer release authorization from a green CI.
+Exclude historical `spikes/` code from production; reactivation requires an
+explicit reviewed decision and dependency-ownership reconciliation.
 Local policies are self-contained; central provenance is not a runtime dependency.

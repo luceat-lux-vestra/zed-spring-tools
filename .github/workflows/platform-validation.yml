@@ -2,7 +2,10 @@ name: Platform Validation
 
 on:
   workflow_call:
-  workflow_dispatch:
+    inputs:
+      java_lts:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,7 +16,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  JAVA_LTS: "25"
   NODE_LTS: "lts/*"
   RUST_TOOLCHAIN: "stable"
 
@@ -58,6 +60,9 @@ jobs:
                     or startswith(".cargo/")
                     or . == "rust-toolchain"
                     or . == "rust-toolchain.toml"
+                    or . == ".github/workflows/java-lts.yml"
+                    or . == ".github/workflows/platform-validation-manual.yml"
+                    or . == ".github/workflows/ci.yml"
                     or startswith("src/")
                     or startswith("coordinator/")
                     or startswith("protocol/")
@@ -99,7 +104,7 @@ jobs:
             # maintaining a duplicate Linux ARM64 platform cache.
             rust_cache_key: main-ci-rust-arm64
           - id: macos-x86_64
-            runner: macos-15-intel
+            runner: macos-26-intel
             expected_os: macos
             expected_arch: x86_64
             rust_cache_key: platform-macos-x86_64
@@ -120,6 +125,7 @@ jobs:
             rust_cache_key: platform-windows-arm64
     runs-on: ${{ matrix.runner }}
     env:
+      EXPECTED_JAVA_MAJOR: ${{ inputs.java_lts }}
       EXPECTED_OS: ${{ matrix.expected_os }}
       EXPECTED_ARCH: ${{ matrix.expected_arch }}
       PLATFORM_EVIDENCE: ${{ github.workspace }}/platform-evidence.json
@@ -130,14 +136,14 @@ jobs:
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
         with:
           persist-credentials: false
-      # Microsoft OpenJDK publishes the same current JDK 25 LTS line for all
+      # Microsoft OpenJDK publishes the selected current JDK LTS line for all
       # six native tuples, including Windows ARM64. A single distribution keeps
       # this matrix comparable instead of silently dropping that tuple.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
         with:
           distribution: microsoft
-          java-version: ${{ env.JAVA_LTS }}
+          java-version: ${{ inputs.java_lts }}
           check-latest: true
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
@@ -204,7 +210,7 @@ jobs:
   # pinned Java runtimes. One Linux x86_64 arm is sufficient here: the six-way
   # matrix above owns host portability while this job owns the JVM floor.
   # Intentionally preserve native Linux x86_64 JDK 21 runtime evidence as a
-  # cross-architecture oracle: the six-tuple matrix runs x64 on JDK 25 only.
+  # cross-architecture oracle: the six-tuple matrix runs x64 on the current LTS only.
   # Changing this job to ARM64 would silently remove the x64 JDK 21 proof.
   spring-runtime-floor:
     needs: [scope]
