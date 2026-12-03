@@ -101,12 +101,12 @@ dependencies are:
 | --- | --- | --- |
 | `zed_extension_api` | 0.7.0 | Apache-2.0 |
 | `flate2` | 1.1.11 | MIT OR Apache-2.0 |
-| `sha2` | 0.11.2 | MIT OR Apache-2.0 |
+| `sha2` | 0.11.3 | MIT OR Apache-2.0 |
 | `zip` | 7.1.0 | MIT |
 
 Across the whole locked tree, all 96 packages are accounted for. The prior
 permissive-license audit remains applicable to unchanged packages; the sha2
-0.11.2 release was independently re-read as described below. The earlier
+0.11.3 release was independently re-read as described below. The earlier
 dependency cleanup added or upgraded no package: it removed `tempfile` and eight
 packages that were reachable only through it (`errno`, `fastrand`,
 `getrandom` 0.4, `linux-raw-sys`, `r-efi`, `rustix`, `windows-link`, and
@@ -120,13 +120,14 @@ metadata was re-read rather than carried forward: `flate2` 1.1.11 remains
 `MIT OR Zlib OR Apache-2.0`, and the newly locked `zlib-rs` 0.6.7 declares
 `Zlib`.
 
-The sha2 0.11.2 update changes only the version and registry checksum of the
+After sha2 0.11.2 was yanked, Cargo regenerated the lock at non-yanked 0.11.3.
+The update changes only the version and registry checksum of the
 existing sha2 package in Cargo.lock; no other locked package changes. At the
-upstream release commit [`3ae6b7f`](https://github.com/RustCrypto/hashes/commit/3ae6b7f0d93643ae33be3cd342556a847f9c8e15),
-[`Cargo.toml`](https://github.com/RustCrypto/hashes/blob/3ae6b7f0d93643ae33be3cd342556a847f9c8e15/sha2/Cargo.toml)
+upstream release commit [`9efc7ca`](https://github.com/RustCrypto/hashes/commit/9efc7ca3478f4618751e7ad3391f86e774d753f1),
+[`Cargo.toml`](https://github.com/RustCrypto/hashes/blob/9efc7ca3478f4618751e7ad3391f86e774d753f1/sha2/Cargo.toml)
 declares `MIT OR Apache-2.0`; the
-[`LICENSE-MIT`](https://github.com/RustCrypto/hashes/blob/3ae6b7f0d93643ae33be3cd342556a847f9c8e15/sha2/LICENSE-MIT)
-and [`LICENSE-APACHE`](https://github.com/RustCrypto/hashes/blob/3ae6b7f0d93643ae33be3cd342556a847f9c8e15/sha2/LICENSE-APACHE)
+[`LICENSE-MIT`](https://github.com/RustCrypto/hashes/blob/9efc7ca3478f4618751e7ad3391f86e774d753f1/sha2/LICENSE-MIT)
+and [`LICENSE-APACHE`](https://github.com/RustCrypto/hashes/blob/9efc7ca3478f4618751e7ad3391f86e774d753f1/sha2/LICENSE-APACHE)
 files were inspected on 2026-12-03. This is a release-source license reading,
 not a claim of independently downloading the registry archive. The previously
 removed tempfile-only subtree, including `linux-raw-sys` 0.12.1, remains absent.
