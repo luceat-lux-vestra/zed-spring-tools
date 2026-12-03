@@ -101,15 +101,16 @@ dependencies are:
 | --- | --- | --- |
 | `zed_extension_api` | 0.7.0 | Apache-2.0 |
 | `flate2` | 1.1.11 | MIT OR Apache-2.0 |
-| `sha2` | 0.11.1 | MIT OR Apache-2.0 |
+| `sha2` | 0.11.2 | MIT OR Apache-2.0 |
 | `zip` | 7.1.0 | MIT |
 
-Across the whole locked tree, all 96 packages are accounted for and every one
-retains the permissive license reading recorded by the previous audit. This
-dependency cleanup adds or upgrades no package: it removes `tempfile` and eight
+Across the whole locked tree, all 96 packages are accounted for. The prior
+permissive-license audit remains applicable to unchanged packages; the sha2
+0.11.2 release was independently re-read as described below. The earlier
+dependency cleanup added or upgraded no package: it removed `tempfile` and eight
 packages that were reachable only through it (`errno`, `fastrand`,
 `getrandom` 0.4, `linux-raw-sys`, `r-efi`, `rustix`, `windows-link`, and
-`windows-sys`). The remaining lock graph is therefore a strict subset of the
+`windows-sys`). At that cleanup boundary, the remaining lock graph was a strict subset of the
 previously audited graph. No copyleft-only license appears, and no retained
 package leaves its license field unstated.
 
@@ -119,11 +120,16 @@ metadata was re-read rather than carried forward: `flate2` 1.1.11 remains
 `MIT OR Zlib OR Apache-2.0`, and the newly locked `zlib-rs` 0.6.7 declares
 `Zlib`.
 
-The previously unresolved license-reading notes remain closed. The current
-cleanup removes `linux-raw-sys` 0.12.1 with the rest of the tempfile-only
-subtree; it does not introduce any package whose license would require a new
-reading. Nothing in the retained tree rests on an inference from the target
-rather than a license reading.
+The sha2 0.11.2 update changes only the version and registry checksum of the
+existing sha2 package in Cargo.lock; no other locked package changes. At the
+upstream release commit [`3ae6b7f`](https://github.com/RustCrypto/hashes/commit/3ae6b7f0d93643ae33be3cd342556a847f9c8e15),
+[`Cargo.toml`](https://github.com/RustCrypto/hashes/blob/3ae6b7f0d93643ae33be3cd342556a847f9c8e15/sha2/Cargo.toml)
+declares `MIT OR Apache-2.0`; the
+[`LICENSE-MIT`](https://github.com/RustCrypto/hashes/blob/3ae6b7f0d93643ae33be3cd342556a847f9c8e15/sha2/LICENSE-MIT)
+and [`LICENSE-APACHE`](https://github.com/RustCrypto/hashes/blob/3ae6b7f0d93643ae33be3cd342556a847f9c8e15/sha2/LICENSE-APACHE)
+files were inspected on 2026-12-03. This is a release-source license reading,
+not a claim of independently downloading the registry archive. The previously
+removed tempfile-only subtree, including `linux-raw-sys` 0.12.1, remains absent.
 
 The Java bridge under `bridge/` is this project's own source, compiled by
 `build.rs` with `javac --release 21` and embedded in the WASM. It adds no

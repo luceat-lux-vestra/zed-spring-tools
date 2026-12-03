@@ -11,7 +11,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
-sha2 = "=0.11.1"
+sha2 = "=0.11.2"
 zed_extension_api = "=0.7.0"
 # The historical stable wasm32-wasip2 typed-path failure (#88) was fixed upstream
 # in typed-path 0.12.4/0.13.0; do not exclude newer zip versions from Dependabot.
