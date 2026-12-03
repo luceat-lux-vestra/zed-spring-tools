@@ -167,6 +167,15 @@ separately documented third-party distribution/repackaging questions are
 resolved. Target-specific lock entries are inventoried without assuming
 that all are linked into the distributed WASM.
 
+## pin-project-lite 0.2.19 transitive repair
+
+The yanked pin-project-lite 0.2.17 entry was replaced with the non-yanked
+0.2.19 release using native Cargo lock generation. The exact downloaded
+archive checksum was verified against Cargo.lock in
+[run 47013633592](https://github.com/luceat-lux-vestra/zed-spring-tools/actions/runs/47013633592); its manifest declares
+Apache-2.0 OR MIT, and both license files were read. No other package
+identity changed and the 114-entry count remains unchanged.
+
 The Java bridge under `bridge/` is this project's own source, compiled by
 `build.rs` with `javac --release 21` and embedded in the WASM. It adds no
 third-party dependency.
