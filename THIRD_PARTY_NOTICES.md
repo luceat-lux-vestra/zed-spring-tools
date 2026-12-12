@@ -102,7 +102,7 @@ dependencies are:
 | `zed_extension_api` | 0.7.0 | Apache-2.0 |
 | `flate2` | 1.1.11 | MIT OR Apache-2.0 |
 | `sha2` | 0.11.3 | MIT OR Apache-2.0 |
-| `zip` | 9.8.2 | MIT |
+| `zip` | 9.9.0 | MIT |
 
 The prior 96-package audit remains applicable to unchanged packages. The
 zip 9.8.2 update removes zip 7.1.0 and adds 19 exact locked package entries,
@@ -166,6 +166,18 @@ This is a dependency-license inventory refresh, not a conclusion that the
 separately documented third-party distribution/repackaging questions are
 resolved. Target-specific lock entries are inventoried without assuming
 that all are linked into the distributed WASM.
+
+## zip 9.9.0 license refresh
+
+The Dependabot update changes only the version and registry checksum of the
+existing `zip` entry in `Cargo.lock`, retaining the 114-package inventory.
+The release-source [`Cargo.toml`](https://github.com/zip-rs/zip2/blob/14ded2960736eac53da02675114679892cf686b3/Cargo.toml)
+declares version 9.9.0 and `MIT`; its
+[`LICENSE`](https://github.com/zip-rs/zip2/blob/14ded2960736eac53da02675114679892cf686b3/LICENSE)
+is byte-identical to the v9.8.2 license (Git blob
+`84d5f4d7aff4675d822d01470c01e150465a72bf`). Both manifests and license files
+were read on 2026-12-12. This establishes release-source licensing, not an
+independent registry-archive download or checksum verification.
 
 ## pin-project-lite 0.2.19 transitive repair
 
