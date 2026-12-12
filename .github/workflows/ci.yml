@@ -191,7 +191,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # Follow the current Node LTS channel; platform validation verifies the resolved runtime is LTS.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
         with:
           node-version: 'lts/*'
@@ -246,7 +246,7 @@ jobs:
         with:
           persist-credentials: false
       # Keep repository policy checks on the same current Node LTS baseline.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
         with:
           node-version: 'lts/*'
