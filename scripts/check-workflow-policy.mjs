@@ -2,35 +2,16 @@
 // Reconcile `.github/merge-gate-policy.json` — the accepted merge-gate and
 // workflow-supply-chain policy — against what the repository actually does.
 //
-// Two independent things drift here, and only one of them lives in the tree:
-//
-//   1. the workflows, which decide *which* contexts are emitted and under what
-//      conditions. A job renamed, given a `name:`, given an `if:`, or hidden
-//      behind a top-level path filter still leaves a green pull request — the
-//      required check simply stops existing, and GitHub reports no error.
-//   2. the live `main` ruleset and merge settings, which decide which contexts
-//      are *believed*. Those are edited in a web form, by a different person, on
-//      a different day, and nothing in git records the change.
-//
-// Offline (the default, and what CI runs) this checks the workflow side plus the
-// supply-chain invariants that are visible in the files. With `--live` it also
-// reads the repository settings and ruleset back through `gh` and compares them
-// to the policy; that is what the scheduled drift audit runs.
-//
-// Dependency-free by design, matching the coordinator and the other repository
-// checks. The workflow files are small, hand-maintained and fully under this
-// repository's control, so the scanner below reads them by indentation rather
-// than pulling in a YAML parser. Run from the repository root:
-//   node scripts/check-workflow-policy.mjs [--live] [--root <dir>]
+// Static workflow checks only. Live repository settings are read directly on
+// relevant changes and merge/release preflight (#240); missing admin evidence
+// remains unverified under #237. No recurring audit or dedicated credential.
+// Run: node scripts/check-workflow-policy.mjs [--root <dir>]
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { validateLiveRuleset, validateEventPolicies } from "./check-live-ruleset.mjs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const argv = process.argv.slice(2);
-const live = argv.includes("--live");
 const rootFlag = argv.indexOf("--root");
 const ROOT =
   rootFlag === -1
@@ -761,55 +742,6 @@ for (const entry of contexts.filter(entry => entry.class === "required")) {
   if (!Number.isSafeInteger(entry.integration_id) || entry.integration_id <= 0) fail("Required check producer identity missing or invalid");
 }
 
-function gh(path) {
-  return JSON.parse(execFileSync("gh", ["api", path], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
-}
-
-if (live) {
-  const repository = policy.repository;
-  let settings;
-  let rulesets;
-  try {
-    settings = gh(`repos/${repository}`);
-    rulesets = gh(`repos/${repository}/rulesets`);
-  } catch (error) {
-    process.stderr.write(`Cannot read live repository state for ${repository} through \`gh\`: ${error.message}\n`);
-    process.exit(1);
-  }
-
-  for (const [key, expected] of Object.entries(policy.settings ?? {})) {
-    if (settings[key] !== expected) {
-      fail(`Live repository setting \`${key}\` is ${JSON.stringify(settings[key])}; ${POLICY_FILE} accepts ${JSON.stringify(expected)}.`);
-    }
-  }
-
-  const actions = gh(`repos/${repository}/actions/permissions`);
-  const workflowPermissions = gh(`repos/${repository}/actions/permissions/workflow`);
-  const actionsEventPolicies = gh(`repos/${repository}/actions/policies`);
-  for (const error of validateEventPolicies(policy, actionsEventPolicies)) fail(error);
-  for (const [key, expected] of Object.entries(policy.actions_policy ?? {})) {
-    const observed = key in actions ? actions[key] : workflowPermissions[key];
-    if (observed !== expected) {
-      fail(`Live Actions policy \`${key}\` is ${JSON.stringify(observed)}; ${POLICY_FILE} accepts ${JSON.stringify(expected)}.`);
-    }
-  }
-
-  if (policy.codeql_authority === "custom-workflow") {
-    const defaultSetup = gh(`repos/${repository}/code-scanning/default-setup`);
-    if (defaultSetup.state !== "not-configured") {
-      fail(`CodeQL authority drift: custom codeql.yml is the declared authority, but default setup is ${JSON.stringify(defaultSetup.state)}.`);
-    }
-  }
-
-  const matches = rulesets.filter(entry => entry.name === policy.ruleset?.name && entry.target === "branch");
-  if (matches.length !== 1) {
-    fail("Expected exactly one repository branch ruleset matching the canonical policy");
-  } else {
-    const ruleset = gh(`repos/${repository}/rulesets/${matches[0].id}`);
-    for (const error of validateLiveRuleset(policy, ruleset)) fail(error);
-  }
-}
-
 if (problems.length > 0) {
   process.stderr.write(
     `Workflow and merge-gate policy check failed:\n` +
@@ -821,6 +753,5 @@ if (problems.length > 0) {
 
 const requiredCount = contexts.filter((entry) => entry.class === "required").length;
 process.stdout.write(
-  `Workflow and merge-gate policy holds: ${workflows.size} workflows, ${contexts.length} classified contexts (${requiredCount} required)` +
-    `${live ? ", live settings and ruleset match" : ", workflow side only (pass --live to read the repository back)"}.\n`,
+  `Workflow and merge-gate policy holds: ${workflows.size} workflows, ${contexts.length} classified contexts (${requiredCount} required)` + ", workflow side only.\n",
 );

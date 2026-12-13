@@ -119,7 +119,6 @@ export function validateLifecycle(paths, read, now = new Date().toISOString().sl
   const mainRunner=main.match(/^    runs-on: ([\w.-]+)$/m)?.[1];
   const mainKey=main.match(/^          shared-key: ([\w-]+)$/m)?.[1];
   if(native.size!==6 || producers.size!==5 || [...producers].some(([id, tuple])=>!tuple[1] || JSON.stringify(native.get(id))!==JSON.stringify(tuple)) || [...native].filter(([id])=>!producers.has(id)).some(([,tuple])=>!mainRunner || !mainKey || tuple[0]!==mainRunner || tuple[1]!==mainKey) || ci.match(/^  rust:\n(?:    [^\n]+\n)*?    runs-on: ([\w.-]+)$/m)?.[1]!==mainRunner) fail("native runner cache producer/consumer mismatch");
-  const drift=read(".github/workflows/repository-drift.yml");
   // Exact versioned resolver and local caller contract; no numeric fallback.
   const platformPath = ".github/workflows/platform-validation.yml";
   const resolverPath = ".github/workflows/java-lts.yml";
@@ -205,7 +204,6 @@ export function validateLifecycle(paths, read, now = new Date().toISOString().sl
   if(clear<0||clear<security.indexOf("- name: Validate workflows with managed zizmor")||clear>=security.indexOf("- name: Prove zizmor negative control")) fail("zizmor negative control output reset missing");
   if(!ci.includes("test \"$ZIZMOR_NEGATIVE_OUTCOME\" = failure")||!ci.includes("grep -q 'unpinned-uses' \"$RUNNER_TEMP/zizmor\"")) fail("zizmor negative outcome verifier missing");
   if(!ci.includes("run: mvn -B -ntp -f tests/fixtures/spring-codelens-showcase/pom.xml compile")) fail("active fixture compile gate missing");
-  if(!drift.includes("run: node scripts/check-dependency-lifecycle.mjs")) fail("scheduled lifecycle check missing");
   return failures;
 }
 if(process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]){
