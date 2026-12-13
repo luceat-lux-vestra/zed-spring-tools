@@ -443,7 +443,6 @@
         ".github/workflows/labeler.yml",
         ".github/workflows/platform-validation.yml",
         ".github/workflows/release-codeql-preflight.yml",
-        ".github/workflows/repository-drift.yml",
         ".github/workflows/rust-main-cache-seed.yml",
         ".github/workflows/rust-platform-main-cache-seed.yml"
       ],
@@ -458,14 +457,13 @@
       "source": "Maintenance Node selectors",
       "source_paths": [
         ".github/workflows/ci.yml",
-        ".github/workflows/platform-validation.yml",
-        ".github/workflows/repository-drift.yml"
+        ".github/workflows/platform-validation.yml"
       ],
       "strategy": "CHANNEL",
       "authority": "Node supported LTS channel",
       "mechanism": "setup-node lts/* with check-latest true; platform uses NODE_LTS.",
       "owner": "luceat-lux-vestra/zed-spring-tools#221",
-      "validation": "Five maintenance selectors and native platform runtime check."
+      "validation": "Maintenance Node selectors and native platform runtime check."
     },
     {
       "id": "go-stable",
@@ -525,7 +523,6 @@
         ".github/workflows/labeler.yml",
         ".github/workflows/platform-validation.yml",
         ".github/workflows/release-codeql-preflight.yml",
-        ".github/workflows/repository-drift.yml",
         ".github/workflows/rust-main-cache-seed.yml"
       ],
       "strategy": "UPDATE_PR",
