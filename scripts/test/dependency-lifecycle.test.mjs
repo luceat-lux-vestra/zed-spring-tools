@@ -19,7 +19,7 @@ test("expired evidence freeze fails",()=>{
 test("loss of native updater fails",()=>assert.match(evaluate(".github/dependabot.yml",s=>s.replace("directory: /.github/tools/actionlint","directory: /missing")).join("\n"),/strategy mismatch/));
 test("stale Node selector and disabled freshness fail",()=>{
   assert.match(evaluate(ci,s=>s.replace("node-version: 'lts/*'","node-version: 20")).join("\n"),/non-LTS Node/);
-  assert.match(evaluate(ci,s=>s.replace("check-latest: true","check-latest: false")).join("\n"),/missing fresh resolution/);
+  assert.match(evaluate(ci,s=>s.replace("node-version: 'lts/*'\n          check-latest: true","node-version: 'lts/*'\n          check-latest: false")).join("\n"),/missing fresh resolution/);
 });
 test("unowned matrix runner and missing negative verifier fail",()=>{
   assert.match(evaluate(".github/workflows/platform-validation.yml",s=>s.replace("runner: ubuntu-latest","runner: ubuntu-24.04")).join("\n"),/explicit runner ownership/);

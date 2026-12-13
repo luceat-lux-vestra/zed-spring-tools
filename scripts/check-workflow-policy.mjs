@@ -12,6 +12,10 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const argv = process.argv.slice(2);
+if (argv.includes("--live")) {
+  console.error("Live verification was retired; inspect GitHub settings and rulesets directly.");
+  process.exit(2);
+}
 const rootFlag = argv.indexOf("--root");
 const ROOT =
   rootFlag === -1

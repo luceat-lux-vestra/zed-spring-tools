@@ -1,12 +1,11 @@
 {
   "schemaVersion": 1,
   "$comment": [
-    "Accepted merge-gate policy for `main`. This file is the written intent;",
-    "`scripts/check-workflow-policy.mjs` is what makes it true. Offline it",
-    "reconciles this policy against the workflow files that actually produce the",
-    "contexts; with `--live` it also reads back the repository settings and the",
-    "`main` ruleset. Both directions fail: a context here that no workflow emits,",
-    "and a pull-request job that no entry claims.",
+    "Accepted merge-gate policy for `main`. This file records intent.",
+    "`scripts/check-workflow-policy.mjs` checks static workflow producers.",
+    "Read live settings and the main ruleset directly at relevant changes and",
+    "merge/release preflight; missing administrative evidence remains unverified.",
+    "Static validation fails for unproduced contexts or unclassified PR jobs.",
     "",
     "`class` records the authority of a check, which is not the same question as",
     "whether it is required today:",
