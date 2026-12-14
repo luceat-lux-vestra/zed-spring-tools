@@ -74,11 +74,12 @@ for the docs-only shortcut because CI validates them against repository state.
 ## Branching
 
 The desired GitHub Flow contract is PR-gated, squash-only linear history on
-`main`; reconcile actual settings and ruleset against
-[the merge policy](.github/merge-gate-policy.json) at consequential decisions.
-Do not infer current enforcement from this document. An absent, unknown or
-insufficient required gate blocks merge; do not call missing evidence an actual
-test failure. Current composition and check-producer identity must be verified.
+`main`. Ordinary PRs use native mergeability, applicable required checks and
+review, and readable live branch/ruleset enforcement against
+[the merge policy](.github/merge-gate-policy.json). Do not infer current
+enforcement from this document. An absent, unknown or insufficient required
+gate blocks merge; do not call missing evidence an actual test failure.
+Current composition and check-producer identity must be verified.
 
 - Branch from `main`, one branch per change, kept short-lived.
 - Name the branch for the Conventional Commit type it carries, followed by a
@@ -90,6 +91,29 @@ test failure. Current composition and check-producer identity must be verified.
 - Pull requests merge by squash only. Rebase-merge and merge commits are disabled
   by repository policy; intermediate branch commits may still be rewritten during
   development when that helps produce a coherent candidate.
+
+## Scoped settings verification
+
+Do not require an administrator inventory or human shell readback solely
+because a PR, commit or workflow file changed. Verify all affected controls, whether publicly readable or administrator-only,
+at initial adoption, on actual setting or material
+trust-boundary changes (including required contexts, bypass rights, privileged
+events/tokens, untrusted-code access or cache/artifact publication authority),
+concrete relevant drift or incident/recovery evidence, and explicit release
+or external obligations. A source-only change within an existing trusted
+workflow with unchanged boundaries is not itself a trigger. Use authorized
+targeted read-only access against the merge policy, not the entire inventory.
+
+Missing or inaccessible fields remain UNVERIFIED, never PASS. Unrelated
+unreadable fields do not block ordinary merges; known material relevant drift
+or missing evidence for a triggered required control blocks the affected
+operation. Never bypass native enforcement. Retain explicit Registry release
+operator verification, exact-source CodeQL and platform/runtime proof, and
+all other applicable release obligations. Initial-adoption administrator
+residuals in #237 remain separately owned. No recurring or blanket manual
+audit, replacement checker, new required context or dedicated credential.
+Out-of-band settings drift may not be detected immediately. This adopts
+[EG #59](https://github.com/luceat-lux-vestra/engineering-governance/issues/59).
 
 ## Issue and pull-request metadata
 

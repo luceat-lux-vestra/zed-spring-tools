@@ -3,8 +3,8 @@
   "$comment": [
     "Accepted merge-gate policy for `main`. This file records intent.",
     "`scripts/check-workflow-policy.mjs` checks static workflow producers.",
-    "Read live settings and the main ruleset directly at relevant changes and",
-    "merge/release preflight; missing administrative evidence remains unverified.",
+    "Use readable native enforcement and scoped administrator verification",
+    "under CONTRIBUTING.md; missing administrative evidence remains UNVERIFIED.",
     "Static validation fails for unproduced contexts or unclassified PR jobs.",
     "",
     "`class` records the authority of a check, which is not the same question as",
