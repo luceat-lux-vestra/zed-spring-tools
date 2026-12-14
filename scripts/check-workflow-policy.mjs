@@ -2,9 +2,9 @@
 // Reconcile `.github/merge-gate-policy.json` — the accepted merge-gate and
 // workflow-supply-chain policy — against what the repository actually does.
 //
-// Static workflow checks only. Live repository settings are read directly on
-// relevant changes and merge/release preflight (#240); missing admin evidence
-// remains unverified under #237. No recurring audit or dedicated credential.
+// Static workflow checks only. Follow scoped settings verification in
+// CONTRIBUTING.md (#240, EG #59); missing admin evidence remains UNVERIFIED
+// under #237. No recurring audit or dedicated credential.
 // Run: node scripts/check-workflow-policy.mjs [--root <dir>]
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
