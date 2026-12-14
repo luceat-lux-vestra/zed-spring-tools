@@ -81,11 +81,22 @@ enforcement from this document. An absent, unknown or insufficient required
 gate blocks merge; do not call missing evidence an actual test failure.
 Current composition and check-producer identity must be verified.
 
-### Scoped settings verification
+- Branch from `main`, one branch per change, kept short-lived.
+- Name the branch for the Conventional Commit type it carries, followed by a
+  short slug: `feat/`, `fix/`, `docs/`, `spike/`, `refactor/`, `test/`, or
+  `chore/`. Use the evidence identifier where one exists, as in
+  `spike/s013-authentic-spring-removal-contract`.
+- Every commit needs a body explaining why the change is needed, what materially
+  changed, and which validation was run or remains pending.
+- Pull requests merge by squash only. Rebase-merge and merge commits are disabled
+  by repository policy; intermediate branch commits may still be rewritten during
+  development when that helps produce a coherent candidate.
+
+## Scoped settings verification
 
 Do not require an administrator inventory or human shell readback solely
-because a PR, commit or workflow file changed. Verify affected
-administrator-only controls at initial adoption, on actual setting or material
+because a PR, commit or workflow file changed. Verify all affected controls, whether publicly readable or administrator-only,
+at initial adoption, on actual setting or material
 trust-boundary changes (including required contexts, bypass rights, privileged
 events/tokens, untrusted-code access or cache/artifact publication authority),
 concrete relevant drift or incident/recovery evidence, and explicit release
@@ -103,17 +114,6 @@ residuals in #237 remain separately owned. No recurring or blanket manual
 audit, replacement checker, new required context or dedicated credential.
 Out-of-band settings drift may not be detected immediately. This adopts
 [EG #59](https://github.com/luceat-lux-vestra/engineering-governance/issues/59).
-
-- Branch from `main`, one branch per change, kept short-lived.
-- Name the branch for the Conventional Commit type it carries, followed by a
-  short slug: `feat/`, `fix/`, `docs/`, `spike/`, `refactor/`, `test/`, or
-  `chore/`. Use the evidence identifier where one exists, as in
-  `spike/s013-authentic-spring-removal-contract`.
-- Every commit needs a body explaining why the change is needed, what materially
-  changed, and which validation was run or remains pending.
-- Pull requests merge by squash only. Rebase-merge and merge commits are disabled
-  by repository policy; intermediate branch commits may still be rewritten during
-  development when that helps produce a coherent candidate.
 
 ## Issue and pull-request metadata
 
