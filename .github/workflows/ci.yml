@@ -113,7 +113,7 @@ jobs:
       # can introduce clippy lints; required CI must prove the exact PR revision.
       # The extension registry builds shipped WASM in its own environment;
       # this PR gate also verifies the wasm32-wasip2 target on stable Rust.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         if: ${{ steps.scope.outputs.docs_only != 'true' }}
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
