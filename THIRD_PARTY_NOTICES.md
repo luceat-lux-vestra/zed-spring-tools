@@ -102,7 +102,7 @@ dependencies are:
 | `zed_extension_api` | 0.7.0 | Apache-2.0 |
 | `flate2` | 1.1.11 | MIT OR Apache-2.0 |
 | `sha2` | 0.11.3 | MIT OR Apache-2.0 |
-| `zip` | 9.9.0 | MIT |
+| `zip` | 9.10.0 | MIT |
 
 The prior 96-package audit remains applicable to unchanged packages. The
 zip 9.8.2 update removes zip 7.1.0 and adds 19 exact locked package entries,
@@ -178,6 +178,17 @@ is byte-identical to the v9.8.2 license (Git blob
 `84d5f4d7aff4675d822d01470c01e150465a72bf`). Both manifests and license files
 were read on 2026-12-12. This establishes release-source licensing, not an
 independent registry-archive download or checksum verification.
+
+## zip 9.10.0 license refresh
+
+The Dependabot update replaces only the existing `zip` version and registry
+checksum in `Cargo.lock`; the 114-package inventory is unchanged. The exact
+[crates.io archive](https://static.crates.io/crates/zip/zip-9.10.0.crate) matches
+the lockfile SHA-256
+`9fffaf455379727f22cc7e9c3cbb53957829e61d7d92d8462d626e7f9114d304`.
+Its manifest declares version 9.10.0 and `MIT`, and its `LICENSE` is
+byte-identical to the 9.9.0 registry-archive license (Git blob
+`84d5f4d7aff4675d822d01470c01e150465a72bf`).
 
 ## pin-project-lite 0.2.19 transitive repair
 
