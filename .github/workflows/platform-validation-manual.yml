@@ -1,20 +1,420 @@
 name: Platform Validation (manual)
 
+# Branch-only EG #52 research screen. Never merge to main.
+# lifecycle-owner: engineering-governance#52
+# lifecycle-retire: one completed/failed manual research run; no rerun.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
-  java-lts:
-    uses: ./.github/workflows/java-lts.yml # zizmor: ignore[self-repository] the managed actionlint release rejects GitHub's newer $/ self-repository syntax; see dependency policy.
-    permissions: {}
+  research-native-debug-triplet:
+    if: ${{ github.repository == 'luceat-lux-vestra/zed-spring-tools' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/research/eg52-zed-test-debug-20261222' && github.run_attempt == '1' && github.event.repository.private == false }}
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - name: Check out exact frozen product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 610000c24bc8439355af1ebcf412461e48c78662
+          persist-credentials: false
+      - name: Pin measured Rust toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100.1"
+      - name: Three cold native test debug arms, no release/cache writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import collections
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import shlex
+          import shutil
+          import signal
+          import subprocess
+          import tempfile
+          import time
+          import tomllib
 
-  platform-validation:
-    name: Platform Validation
-    uses: ./.github/workflows/platform-validation.yml # zizmor: ignore[self-repository] the managed actionlint release rejects GitHub's newer $/ self-repository syntax; see dependency policy.
-    needs: [java-lts]
-    with:
-      java_lts: ${{ needs.java-lts.outputs.major }}
+          EXPECTED_SHA = "610000c24bc8439355af1ebcf412461e48c78662"
+          EXPECTED_TREE = "ed4c4976db2dbd40f1dd864c04c3009ff0298211"
+          EXPECTED_MANIFEST = "6338a02ac0752e5f7d65d4a8b3f4280caaaa171a07d155cbe198798a61531590"
+          EXPECTED_LOCK = "9b04ff592551ee0920a971e270fdb9d189024c019a842709184ba3d75f46ea91"
+          EXPECTED_REF = "refs/heads/research/eg52-zed-test-debug-20261222"
+          EXPECTED_REPO = "luceat-lux-vestra/zed-spring-tools"
+          TOOLCHAIN = "1.100.1"
+          CARGO = ["cargo", "+" + TOOLCHAIN]
+          RUSTC = ["rustc", "+" + TOOLCHAIN]
+
+          # Filled from two independent successful native job inventories. No ignored,
+          # skipped, extra, or missing test can be accepted.
+          EXPECTED_NAMES = """artifacts::tests::install_paths_are_absolute_before_the_language_server_changes_working_directory
+          artifacts::tests::standalone_artifact_identity_is_pinned_and_not_latest
+          platform::tests::joins_all_host_path_families_without_a_shell
+          runtime::tests::embedded_coordinator_assets_are_nonempty
+          tests::a_relative_metadata_path_anchors_to_the_worktree_root
+          tests::a_user_can_enable_xml_config_without_losing_the_sub_setting_defaults
+          tests::an_opted_in_mcp_port_reaches_the_coordinator_contract
+          tests::an_unusable_mcp_port_disables_the_server_rather_than_guessing
+          tests::automatic_live_connection_requires_an_explicit_true_setting
+          tests::coordinator_arguments_are_shell_independent
+          tests::embedded_mcp_server_is_absent_until_a_user_opts_in
+          tests::opting_in_uses_the_upstream_default_port_or_the_users_own
+          tests::remote_apps_are_absent_without_user_settings
+          tests::remote_apps_reach_spring_untouched
+          tests::spring_only_files_are_classified_and_carry_their_own_language_ids
+          tests::spring_workspace_configuration_enables_bean_injection_completion
+          tests::spring_workspace_configuration_enables_embedded_syntax_highlighting
+          tests::spring_workspace_configuration_enables_every_codelens_provider
+          tests::spring_workspace_configuration_enables_explicit_local_process_discovery
+          tests::spring_workspace_configuration_enables_jpql_query_intelligence
+          tests::spring_workspace_configuration_enables_modulith_project_tracking
+          tests::spring_workspace_configuration_lets_user_disable_embedded_highlighting
+          tests::spring_workspace_configuration_lets_user_disable_modulith_tracking
+          tests::spring_workspace_configuration_makes_opt_in_xml_config_functional
+          tests::standalone_spring_initialization_has_no_jdt_classpath_contract
+          tests::user_settings_override_an_enabled_default
+          tests::user_settings_reach_spring_without_dropping_defaults""".splitlines()
+          ARMS = [("baseline", None, "2"), ("line-tables", "line-tables-only", "line-tables-only"), ("debug-zero", "0", "0")]
+
+          def require(ok, reason):
+              if not ok:
+                  raise RuntimeError(reason)
+
+          def digest(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+          def canonical_hash(value):
+              return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+          def report(label, entry):
+              print(label + " " + json.dumps(entry, sort_keys=True), flush=True)
+
+          def output(cmd, cwd=None):
+              return subprocess.check_output(cmd, text=True, cwd=cwd, timeout=20).strip()
+
+          def remaining(deadline):
+              value = int(deadline - time.monotonic())
+              require(value > 0, "research time budget exhausted")
+              return value
+
+          def execute(cmd, cwd, env, logfile, deadline, expected=(0,)):
+              with logfile.open("w", encoding="utf-8") as log:
+                  result = subprocess.run(cmd, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                                          timeout=remaining(deadline), check=False)
+              text = logfile.read_text(encoding="utf-8", errors="strict")
+              if result.returncode not in expected:
+                  print(text[-10000:], flush=True)
+                  raise RuntimeError(f"unexpected return code {result.returncode}: {logfile.name}")
+              return text
+
+          def assert_clean_product(repo):
+              require(output(["git", "rev-parse", "HEAD"], repo) == EXPECTED_SHA, "wrong product commit")
+              require(output(["git", "rev-parse", "HEAD^{tree}"], repo) == EXPECTED_TREE, "wrong product tree")
+              require(output(["git", "status", "--porcelain"], repo) == "", "product checkout not clean")
+              require(digest(repo / "Cargo.toml") == EXPECTED_MANIFEST, "manifest changed")
+              require(digest(repo / "Cargo.lock") == EXPECTED_LOCK, "lock changed")
+              require(tomllib.loads((repo / "Cargo.toml").read_text())["profile"]["release"] ==
+                      {"lto": True, "opt-level": "s", "strip": True}, "unexpected release profile")
+
+          def normalize_flags(tokens):
+              options = {}
+              for ix, token in enumerate(tokens):
+                  if token == "-C":
+                      require(ix + 1 < len(tokens), "malformed codegen argument")
+                      codegen = tokens[ix + 1]
+                  elif token.startswith("-C") and len(token) > 2:
+                      codegen = token[2:]
+                  else:
+                      continue
+                  key, _, value = codegen.partition("=")
+                  require(key not in options or key not in {"debuginfo", "opt-level", "debug-assertions", "overflow-checks"},
+                          "duplicate relevant codegen option: " + key)
+                  options[key] = value
+              return options
+
+          def values(tokens, flag):
+              return [tokens[i+1] for i, tok in enumerate(tokens[:-1]) if tok == flag] + [
+                  tok[len(flag)+1:] for tok in tokens if tok.startswith(flag + "=")]
+
+          def compiler_units(text, package_name):
+              units = []
+              for line in text.splitlines():
+                  m = re.search(r"\bRunning `(.+)`$", line)
+                  if not m or " --crate-name " not in m.group(1):
+                      continue
+                  toks = shlex.split(m.group(1))
+                  rustc_indexes = [i for i, v in enumerate(toks) if Path(v).name == "rustc" and "=" not in v]
+                  if not rustc_indexes:
+                      continue
+                  # rustc is an executable token; an environment variable is not accepted.
+                  i = rustc_indexes[0]
+                  args = toks[i+1:]
+                  if "--crate-name" not in args:
+                      continue
+                  env = dict(t.split("=", 1) for t in toks[:i] if "=" in t)
+                  name = values(args, "--crate-name")
+                  require(len(name) == 1 and env.get("CARGO_PKG_NAME") and env.get("CARGO_PKG_VERSION"), "unidentified rustc unit")
+                  features = sorted(cfg for cfg in values(args, "--cfg") if cfg.startswith('feature='))
+                  identity = [env["CARGO_PKG_NAME"], env["CARGO_PKG_VERSION"], name[0],
+                              sorted(values(args, "--crate-type")), "--test" in args,
+                              values(args, "--edition"), features, values(args, "--target")]
+                  flags = normalize_flags(args)
+                  # An omitted opt-level is rustc default O0; omitted debug is default 0.
+                  debug = flags.get("debuginfo", "0")
+                  opt = flags.get("opt-level", "0")
+                  assertions = flags.get("debug-assertions", "implicit")
+                  overflow = flags.get("overflow-checks", "implicit")
+                  strip = flags.get("strip", "implicit")
+                  unit = {"identity": identity, "debug": debug, "opt": opt,
+                          "assertions": assertions, "overflow": overflow, "strip": strip,
+                          "incremental": "incremental" in flags}
+                  if "--test" in args and env["CARGO_PKG_NAME"] == package_name:
+                      dirs = values(args, "--out-dir")
+                      require(len(dirs) == 1, "missing product test output dir")
+                      unit["test_binary"] = str(Path(dirs[0]) / (name[0] + flags.get("extra-filename", "")))
+                  units.append(unit)
+              require(units, "no actual verbose rustc units captured")
+              own = [unit for unit in units if unit["identity"][0] == package_name]
+              require(own and any(unit["identity"][4] for unit in own), "no product test compiler invocation")
+              return units, own
+
+          def verify_product_flags(own, debug_value):
+              for unit in own:
+                  require(unit["opt"] == "0", "nonzero product test optimization")
+                  require(not unit["incremental"], "product test unexpectedly uses incremental compilation")
+                  require(unit["debug"] == debug_value,
+                          f"wrong actual product debuginfo: {unit['debug']} != {debug_value}")
+                  require(unit["assertions"] not in {"n", "no", "off", "false"},
+                          "debug assertions disabled")
+                  require(unit["overflow"] not in {"n", "no", "off", "false"},
+                          "overflow checks disabled")
+
+          def test_oracle(text, expected_names):
+              found = re.findall(r"^test ([^\r\n]+) \.\.\. (ok|FAILED|ignored[^\r\n]*)$", text, re.M)
+              require(sorted(n for n, status in found if status == "ok") == sorted(expected_names),
+                      "named native test inventory mismatch")
+              require(len(found) == len(expected_names), "extra failed or ignored test")
+              counts = re.findall(
+                  r"^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured; (\d+) filtered out;",
+                  text, re.M)
+              require(sorted(tuple(map(int, row)) for row in counts) ==
+                      [(0,0,0,0,0), (len(expected_names),0,0,0,0)], "summary/doctest mismatch")
+              require(re.findall(r"^running (\d+) tests?$", text, re.M) == [str(len(expected_names)), "0"],
+                      "unexpected test target inventory")
+
+          def test_binary_sizes(own, target):
+              binaries = [Path(u["test_binary"]).resolve() for u in own if "test_binary" in u]
+              require(len(binaries) == 1 and binaries[0].is_relative_to(target.resolve()) and binaries[0].is_file(),
+                      "exact product test binary missing or outside its cold target")
+              binary = binaries[0]
+              dsym = Path(str(binary) + ".dSYM")
+              return {"test_binary_relative_path":str(binary.relative_to(target.resolve())),
+                      "test_binary_bytes":binary.stat().st_size,
+                      "test_binary_dsym_bytes":measure_tree(dsym)["logical_bytes_all_paths"] if dsym.is_dir() else 0}
+
+          def measure_tree(root):
+              logical = 0
+              allocated = 0
+              seen = set()
+              for path in root.rglob("*"):
+                  if path.is_symlink() or not path.is_file():
+                      continue
+                  stat = path.stat()
+                  logical += stat.st_size
+                  key = (stat.st_dev, stat.st_ino)
+                  if key not in seen:
+                      allocated += stat.st_blocks * 512
+                      seen.add(key)
+              return {"logical_bytes_all_paths": logical, "allocated_bytes_unique_files": allocated}
+
+          def timed_execute(cmd, cwd, env, logfile, deadline):
+              # BSD time -l can itself fail under a sysctl restriction, after Cargo
+              # actually succeeds. wait4 captures this exact child without that dependency.
+              with logfile.open("w", encoding="utf-8") as log:
+                  started = time.monotonic()
+                  process = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                                             start_new_session=True)
+                  while True:
+                      child, status, usage = os.wait4(process.pid, os.WNOHANG)
+                      if child:
+                          process.returncode = os.waitstatus_to_exitcode(status)
+                          break
+                      if time.monotonic() >= deadline:
+                          try:
+                              os.killpg(process.pid, signal.SIGKILL)
+                          except ProcessLookupError:
+                              pass
+                          _, status, _ = os.wait4(process.pid, 0)
+                          process.returncode = os.waitstatus_to_exitcode(status)
+                          raise RuntimeError("bounded research time exhausted")
+                      time.sleep(0.05)
+                  elapsed = time.monotonic() - started
+              text = logfile.read_text(encoding="utf-8", errors="strict")
+              if process.returncode != 0:
+                  print(text[-10000:], flush=True)
+                  raise RuntimeError(f"timed Cargo failure: {process.returncode}")
+              return text, {"elapsed_s":round(elapsed,3), "child_user_s":round(usage.ru_utime,3),
+                            "child_system_s":round(usage.ru_stime,3),
+                            "max_child_rss_bytes":usage.ru_maxrss}
+
+          def verify_backtrace(text, debug_value):
+              require("EG52_CONTROLLED_PANIC" in text and "test result: FAILED. 0 passed; 1 failed;" in text,
+                      "deliberate diagnostic failure did not occur")
+              frame = re.search(r"(?m)^\s*\d+: (?:eg52_diagnostic::)?caller[^\n]*\n\s+at [^\n]*src/lib\.rs:4(?::\d+)?(?:\s|$)", text)
+              if debug_value != "0":
+                  require(frame is not None, "source-line caller frame missing from full/line-table diagnostic")
+              return frame is not None
+
+          def diagnostic_fixture(root, env, debug_value, deadline, tag):
+              # Distinct scratch crate: no source/product changes and no measured build.
+              fixture = root / ("fixture-" + tag)
+              (fixture / "src").mkdir(parents=True)
+              (fixture / "Cargo.toml").write_text('[package]\nname = "eg52-diagnostic"\nversion = "0.0.0"\nedition = "2024"\n')
+              (fixture / "src/lib.rs").write_text("""#[inline(never)]
+          pub fn leaf() { panic!("EG52_CONTROLLED_PANIC"); }
+          #[inline(never)]
+          pub fn caller() { leaf(); }
+          #[test]
+          fn deliberate_diagnostic() { caller(); }
+          #[test]
+          fn guards() {
+              assert!(cfg!(debug_assertions));
+              let overflow = std::panic::catch_unwind(|| {
+                  std::hint::black_box(u8::MAX) + std::hint::black_box(1u8)
+              });
+              assert!(overflow.is_err());
+          }
+          """)
+              diag_env = dict(env, CARGO_TARGET_DIR=str(root / ("diagnostic-target-" + tag)), RUST_BACKTRACE="1")
+              execute(CARGO + ["generate-lockfile", "--offline"], fixture, diag_env,
+                      root / ("diag-lock-" + tag + ".log"), deadline)
+              guards = execute(CARGO + ["test", "--locked", "--offline", "--lib", "guards", "--", "--exact"],
+                               fixture, diag_env, root / ("guards-" + tag + ".log"), deadline)
+              require("test guards ... ok" in guards and "1 passed; 0 failed; 0 ignored;" in guards,
+                      "runtime debug assertions or overflow-check guard failed")
+              panic_text = execute(CARGO + ["test", "--locked", "--offline", "--lib", "deliberate_diagnostic", "--", "--exact", "--nocapture"],
+                                   fixture, diag_env, root / ("panic-" + tag + ".log"), deadline, expected=(101,))
+              try:
+                  caller_line = verify_backtrace(panic_text, debug_value)
+              except Exception:
+                  print(panic_text[-8000:], flush=True)
+                  raise
+              # Only the bounded synthetic diagnostic output is printed. No environment dumps.
+              match = re.search(r"(?m)^\s*\d+: (?:eg52_diagnostic::)?caller[^\n]*(?:\n\s+at [^\n]*)?", panic_text)
+              report("DIAGNOSTIC", {"arm": tag, "debug_assertions": True, "overflow_checks": True,
+                                    "intentional_failure_exit": 101, "caller_source_line": caller_line,
+                                    "caller_frame": match.group(0).strip() if match else None})
+
+          def check_guard():
+              for key, want in {
+                  "GITHUB_REPOSITORY": EXPECTED_REPO, "GITHUB_REF": EXPECTED_REF,
+                  "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
+              }.items():
+                  require(os.environ.get(key) == want, "unexpected event identity: " + key)
+              event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+              require(event["repository"]["full_name"] == EXPECTED_REPO and event["repository"]["private"] is False,
+                      "repository identity or public visibility not proved")
+              require(output(["uname", "-m"]) == "x86_64" and output(["uname", "-s"]) == "Darwin",
+                      "runner is not expected macOS Intel")
+              require(len(EXPECTED_NAMES) == 27 and len(set(EXPECTED_NAMES)) == 27, "invalid expected inventory")
+
+          def main():
+              check_guard()
+              repo = Path.cwd()
+              assert_clean_product(repo)
+              version = output(RUSTC + ["-vV"])
+              require(version.splitlines()[0] == "rustc 1.100.1 (20ddd0171 2026-11-25)", "wrong Rust compiler")
+              require("host: x86_64-apple-darwin" in version, "wrong Rust host")
+              # Do not silently override ambient compiler configuration.
+              overrides = sorted(k for k, v in os.environ.items() if v and
+                  (k.startswith(("CARGO_PROFILE_", "CARGO_BUILD_", "CARGO_TARGET_")) or
+                   k in {"RUSTFLAGS", "RUSTDOCFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC",
+                         "RUSTDOC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"}))
+              require(not overrides, "ambient compiler overrides: " + ",".join(overrides))
+              # Existing pinned setup action produced CARGO_INCREMENTAL=0 on both actual
+              # 50918122121 native jobs. Preserve that setting, without any cache action.
+              require(os.environ.get("CARGO_INCREMENTAL", "0") == "0", "incremental behavior differs from existing CI")
+              report("IDENTITY", {"source_sha":EXPECTED_SHA, "tree":EXPECTED_TREE, "manifest_sha256":EXPECTED_MANIFEST,
+                                  "lock_sha256":EXPECTED_LOCK, "workflow_sha":os.environ.get("GITHUB_SHA"),
+                                  "run_id":os.environ.get("GITHUB_RUN_ID"), "attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+                                  "runner_image":os.environ.get("ImageOS"), "image_version":os.environ.get("ImageVersion"),
+                                  "cpu":output(["sysctl", "-n", "machdep.cpu.brand_string"]),
+                                  "logical_cpus":output(["sysctl", "-n", "hw.logicalcpu"]),
+                                  "rustc":version, "cargo":output(CARGO + ["--version"]),
+                                  "cargo_incremental":"0", "release_profile":"unchanged, not built"})
+              # No repo config, remote cache, credentials, or existing CARGO_HOME is changed.
+              deadline = time.monotonic() + 900
+              results = []
+              baseline_keys = None
+              with tempfile.TemporaryDirectory(prefix="eg52-zed-debug-", dir=os.environ["RUNNER_TEMP"]) as temp:
+                  root = Path(temp)
+                  seed = root / "seed"
+                  seed.mkdir()
+                  common_env = dict(os.environ, CARGO_HOME=str(seed), CARGO_TERM_COLOR="never", CARGO_INCREMENTAL="0")
+                  started = time.monotonic()
+                  execute(CARGO + ["fetch", "--locked", "--target", "x86_64-apple-darwin"], repo,
+                          common_env, root / "fetch.log", deadline)
+                  report("PREFETCH", {"elapsed_s":round(time.monotonic() - started,3)})
+                  for tag, setting, expected_debug in ARMS:
+                      arm_home = root / ("home-" + tag)
+                      shutil.copytree(seed, arm_home, symlinks=True)
+                      target = root / ("target-" + tag)
+                      require(not target.exists(), "arm target is not cold")
+                      env = dict(common_env, CARGO_HOME=str(arm_home),
+                                 CARGO_TARGET_DIR=str(target), CARGO_NET_OFFLINE="true")
+                      if setting is not None:
+                          env["CARGO_PROFILE_TEST_DEBUG"] = setting
+                      text, metrics = timed_execute(CARGO + ["test", "--locked", "--offline", "-vv", "--timings"],
+                                                    repo, env, root / (tag + ".log"), deadline)
+                      assert_clean_product(repo)
+                      test_oracle(text, EXPECTED_NAMES)
+                      units, own = compiler_units(text, "zed-spring-tools")
+                      verify_product_flags(own, expected_debug)
+                      require(all(unit["opt"] == "0" and not unit["incremental"] for unit in units),
+                              "unexpected optimized/incremental dependency in ordinary test build")
+                      keys = sorted(json.dumps(u["identity"], separators=(",", ":")) for u in units)
+                      distinct = sorted(set(keys))
+                      if baseline_keys is None:
+                          baseline_keys = distinct
+                      else:
+                          require(distinct == baseline_keys, "compiler package/feature/target unit identity changed")
+                      # Distinct source/feature/target identities must match. Multiplicities
+                      # are reported, since debug=0 may deduplicate identical build units.
+                      count_by_flags = collections.Counter((u["debug"], u["opt"], u["assertions"], u["overflow"], u["strip"]) for u in units)
+                      run = {"arm":tag, "compiler_units":len(units), "unit_identity_sha256":canonical_hash(distinct),
+                             "unit_multiset_sha256":canonical_hash(keys),
+                             "product_actual_flags":[{k:v for k,v in u.items() if k != "test_binary"} for u in own],
+                             "compiler_flag_counts":[[list(k),v] for k,v in sorted(count_by_flags.items())],
+                             "test_names_sha256":canonical_hash(EXPECTED_NAMES), "unit_tests":27, "doctests":0,
+                             **metrics, **measure_tree(target), **test_binary_sizes(own,target)}
+                      report("TEST_NAMES", {"arm":tag, "names":EXPECTED_NAMES})
+                      report("ARM", run)
+                      results.append(run)
+                      shutil.rmtree(target)
+                      shutil.rmtree(arm_home)
+                  require(len(results) == 3, "missing measured arm")
+                  # Untimed diagnostics only after every cold arm has finished, so no
+                  # synthetic compile perturbs the measured triplet.
+                  for tag, setting, expected_debug in ARMS:
+                      diag_home = root / ("diagnostic-home-" + tag)
+                      diag_home.mkdir()
+                      diag_env = dict(common_env, CARGO_HOME=str(diag_home), CARGO_NET_OFFLINE="true")
+                      if setting is not None:
+                          diag_env["CARGO_PROFILE_TEST_DEBUG"] = setting
+                      diagnostic_fixture(root, diag_env, expected_debug, deadline, tag)
+                      shutil.rmtree(root / ("diagnostic-target-" + tag))
+                  # Release WASM is neither built nor changed here.
+                  assert_clean_product(repo)
+                  report("TRIPLET", {"status":"SCREEN_COMPLETE_NOT_ADOPTION", "arms":results})
+
+          if __name__ == "__main__":
+              main()
+          PYTHON
