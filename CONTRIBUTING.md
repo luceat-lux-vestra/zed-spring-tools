@@ -192,12 +192,13 @@ Research, experiment, migration, and temporary GitHub Actions workflows should s
 
 ## Validation and pull requests
 
-Use the [portable execution policy](docs/engineering/agent-execution-policy.md)
-for comprehensive audit, consolidated replacement and evidence boundaries.
-Run the relevant independent source, contract, build, and runtime checks for the
-change. Do not constrain work to one micro-step or retain obsolete behavior solely
+[Agent instructions](AGENTS.md) identify the shared execution and recovery policy reference for governed maintainer work. Run the relevant independent source, contract, build, and runtime checks for the change. Preserve the exact-revision D007 desktop/runtime and Registry lifecycle evidence for release claims; passing source or headless checks alone cannot establish those claims.
+
+The owner-authorized maintainer applies the shared policy and requires the current repository Merge Gate, verified native producer and applicable component evidence under [.github/merge-gate-policy.json](.github/merge-gate-policy.json). Verify exact current candidate and applicable live composition requirements, separately preserving native platform, minimum-Java-floor, semantics, D007/D005, capability, privacy, security and release evidence. Evaluate any material effects of changes in workflow, dependency, pinned runtime/toolchain, platform matrix, capability, generated artifacts and distribution inputs; unknown material interaction or missing required target proof blocks merge. Prior synthetic composition evidence does not establish a new composition. Contributors provide their relevant evidence; they do not decide the governed merge, final-review or release. Do not constrain work to one micro-step or retain obsolete behavior solely
 because it exists. A pull request should list changed files, validation performed,
 unverified items, platform/JDK coverage, and the next follow-up. Runtime evidence
 must state its exact host tuple.
+
+All public repository artifacts (commits, issues, pull requests, logs and checkpoints) must be public-safe. Do not include private prompts, private transcripts, hidden reasoning, credentials, personal secrets, confidential employer/customer information or sensitive private-repository provenance. Preserve evidence using verified public-safe summaries or authorized private records.
 
 By participating, you agree to follow `CODE_OF_CONDUCT.md`.
