@@ -199,6 +199,6 @@ because it exists. A pull request should list changed files, validation performe
 unverified items, platform/JDK coverage, and the next follow-up. Runtime evidence
 must state its exact host tuple.
 
-All public repository artifacts (commits, issues, pull requests, logs and checkpoints) must be public-safe. Do not include private prompts, hidden reasoning, credentials, personal secrets, confidential employer/customer information or sensitive private-repository provenance. Preserve evidence using verified public-safe summaries or authorized private records.
+All public repository artifacts (commits, issues, pull requests, logs and checkpoints) must be public-safe. Do not include private prompts, private transcripts, hidden reasoning, credentials, personal secrets, confidential employer/customer information or sensitive private-repository provenance. Preserve evidence using verified public-safe summaries or authorized private records.
 
 By participating, you agree to follow `CODE_OF_CONDUCT.md`.
