@@ -192,12 +192,13 @@ Research, experiment, migration, and temporary GitHub Actions workflows should s
 
 ## Validation and pull requests
 
-Use the [portable execution policy](docs/engineering/agent-execution-policy.md)
-for comprehensive audit, consolidated replacement and evidence boundaries.
-Run the relevant independent source, contract, build, and runtime checks for the
-change. Do not constrain work to one micro-step or retain obsolete behavior solely
+[Agent instructions](AGENTS.md) identify the shared execution and recovery policy reference for governed maintainer work. Run the relevant independent source, contract, build, and runtime checks for the change. Preserve the exact-revision D007 desktop/runtime and Registry lifecycle evidence for release claims; passing source or headless checks alone cannot establish those claims.
+
+Require the current Merge Gate, its actual producer identity and applicable component proof under [the merge policy](.github/merge-gate-policy.json), and inspect the final candidate and live enforcement. A changed PR HEAD invalidates prior HEAD-specific CI/review proof; affected evidence must be requalified under the shared policy, including required final-review freshness. Do not relabel an old synthetic merge run as HEAD-only or current-composition proof. On a same-HEAD base advance, record the old/new base, exact HEAD, required-check SHA/event/producer provenance and result, current mergeability, candidate/base deltas and material interactions against current live rules. Record `REUSE`, `REVALIDATE` or `BLOCKED_UNKNOWN` with the reason; reuse only evidence applicable to the actual unchanged input where all required obligations remain satisfied. Distinct filenames alone are insufficient: consider workflow, dependency, pinned runtime/toolchain, platform matrix, capability, privacy, security and release interactions. Unknown material interaction or required proof is a merge blocker; do not automatically reuse, rebase or rerun solely because the base moved. Do not constrain work to one micro-step or retain obsolete behavior solely
 because it exists. A pull request should list changed files, validation performed,
 unverified items, platform/JDK coverage, and the next follow-up. Runtime evidence
 must state its exact host tuple.
+
+All public repository artifacts (commits, issues, pull requests, logs and checkpoints) must be public-safe. Do not include private prompts, credentials, personal secrets, confidential employer/customer information or sensitive private-repository provenance. Preserve evidence using verified public-safe summaries or authorized private records.
 
 By participating, you agree to follow `CODE_OF_CONDUCT.md`.
