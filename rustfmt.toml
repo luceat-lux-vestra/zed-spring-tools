@@ -1,0 +1,2 @@
+# Edition defaults only; matches Cargo.toml edition. No style overrides.
+edition = "2024"

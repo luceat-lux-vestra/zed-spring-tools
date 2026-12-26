@@ -1,0 +1,2 @@
+# Minimal typos config. Add extend-words entries only for verified false positives.
+[default.extend-words]
