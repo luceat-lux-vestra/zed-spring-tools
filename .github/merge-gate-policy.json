@@ -165,25 +165,29 @@
       "context": "scan",
       "workflow": "osv-scanner.yml",
       "class": "advisory",
-      "proves": "Advisory security scan evaluation; not a merge gate."
+      "proves": "Advisory security scan evaluation; not a merge gate.",
+      "job": "scan"
     },
     {
       "context": "trivy",
       "workflow": "security-scan.yml",
       "class": "advisory",
-      "proves": "Advisory security scan evaluation; not a merge gate."
+      "proves": "Advisory security scan evaluation; not a merge gate.",
+      "job": "trivy"
     },
     {
       "context": "trufflehog",
       "workflow": "security-scan.yml",
       "class": "advisory",
-      "proves": "Advisory security scan evaluation; not a merge gate."
+      "proves": "Advisory security scan evaluation; not a merge gate.",
+      "job": "trufflehog"
     },
     {
       "context": "gitleaks",
       "workflow": "security-scan.yml",
       "class": "advisory",
-      "proves": "Advisory security scan evaluation; not a merge gate."
+      "proves": "Advisory security scan evaluation; not a merge gate.",
+      "job": "gitleaks"
     }
   ],
   "issue_metadata": {
