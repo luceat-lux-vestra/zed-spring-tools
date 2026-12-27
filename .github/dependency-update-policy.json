@@ -444,7 +444,9 @@
         ".github/workflows/platform-validation.yml",
         ".github/workflows/release-codeql-preflight.yml",
         ".github/workflows/rust-main-cache-seed.yml",
-        ".github/workflows/rust-platform-main-cache-seed.yml"
+        ".github/workflows/rust-platform-main-cache-seed.yml",
+        ".github/workflows/osv-scanner.yml",
+        ".github/workflows/security-scan.yml"
       ],
       "strategy": "DEPENDABOT",
       "authority": "Upstream stable GitHub Action releases",
@@ -571,7 +573,9 @@
       "source": "Moving GitHub-hosted x64 Linux, arm64 macOS, x64 Windows",
       "source_paths": [
         ".github/workflows/platform-validation.yml",
-        ".github/workflows/rust-platform-main-cache-seed.yml"
+        ".github/workflows/rust-platform-main-cache-seed.yml",
+        ".github/workflows/osv-scanner.yml",
+        ".github/workflows/security-scan.yml"
       ],
       "strategy": "CHANNEL",
       "authority": "GitHub hosted runner documentation",
