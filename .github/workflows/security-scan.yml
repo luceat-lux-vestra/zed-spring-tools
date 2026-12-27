@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: security-scan-${{ github.event.pull_request.number || github.ref }}
+  group: security-scan-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   trivy:
@@ -58,13 +58,13 @@ jobs:
           base: ${{ github.event.pull_request.base.sha || github.event.before }}
           head: HEAD
           version: 3.99.9
-          extra_args: --only-verified --redact
+          extra_args: --only-verified
       - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.before == '0000000000000000000000000000000000000000')
         uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:
           path: ./
           version: 3.99.9
-          extra_args: --only-verified --redact
+          extra_args: --only-verified
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -80,3 +80,4 @@ jobs:
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
