@@ -6,3 +6,4 @@ kept current by CI. AI assistants and automation are credited in commit
 `Co-authored-by:` trailers and are intentionally excluded here.
 
 - algorist
+- luceat-lux-vestra
