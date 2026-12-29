@@ -102,7 +102,7 @@ dependencies are:
 | `zed_extension_api` | 0.7.0 | Apache-2.0 |
 | `flate2` | 1.1.11 | MIT OR Apache-2.0 |
 | `sha2` | 0.11.3 | MIT OR Apache-2.0 |
-| `zip` | 9.10.0 | MIT |
+| `zip` | 9.10.1 | MIT |
 
 The prior 96-package audit remains applicable to unchanged packages. The
 zip 9.8.2 update removes zip 7.1.0 and adds 19 exact locked package entries,
